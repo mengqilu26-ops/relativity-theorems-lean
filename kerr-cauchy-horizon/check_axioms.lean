@@ -1,0 +1,7 @@
+import KerrCauchyHorizon.Sharpness
+open KerrCH
+#print axioms kerr_extends_across_cauchyHorizon
+#print axioms kerr_interior_C0Extendible
+#print axioms kerrG_blToKS
+#print axioms perturbed_kerr_extends_across_cauchyHorizon
+#print axioms exists_perturbation_with_blowup

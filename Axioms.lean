@@ -1,0 +1,45 @@
+import ZerothLaw
+import Birkhoff
+import EV.Main
+import LP.Main
+import KerrModeStability
+import StaticUniqueness.Main
+import Hawking.Main
+import EulerShock.All
+import KerrCauchyHorizon
+import EinsteinVlasov.Main
+import BDNK.Main
+
+/-!
+Prints the axioms used by the main theorems of every folder. After `lake build`, run
+`lake env lean Axioms.lean`. Each line should list only `propext`, `Classical.choice` and
+`Quot.sound`.
+-/
+
+-- Proved
+#print axioms ZerothLaw.zeroth_law
+#print axioms Birkhoff.birkhoff
+#print axioms EV.local_existence
+#print axioms EV.uniqueness
+#print axioms EV.continuation
+#print axioms EV.maximal_solution
+#print axioms EV.small_data_global
+#print axioms LarsonPenston.larson_penston_collapse
+#print axioms KerrModeStability.whiting_mode_stability
+
+-- Proved from stated hypotheses
+#print axioms StaticUniqueness.static_black_hole_uniqueness
+#print axioms Hawking.hawking_radiation
+
+-- Proved in part
+#print axioms RelEuler.finite_lifespan
+#print axioms RelEuler.finite_lifespan_nonexceptional
+#print axioms RelEuler.exists_data_forming_shock
+#print axioms KerrCH.kerr_extends_across_cauchyHorizon
+#print axioms KerrCH.perturbed_kerr_extends_across_cauchyHorizon
+#print axioms KerrCH.exists_perturbation_with_blowup
+#print axioms EinsteinVlasov.minkowskiStability_of_globalDecay
+#print axioms BDNK.bdnk_causality
+#print axioms BDNK.bdnk_stronglyHyperbolic
+#print axioms BDNK.bdnk_linear_wellPosed
+#print axioms BDNK.bdnk_linear_stability

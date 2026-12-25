@@ -1,0 +1,320 @@
+/- EV.QL: the iteration step and its estimates. -/
+import EV.QLAux1
+
+open MeasureTheory Set Filter Topology Real
+
+noncomputable section
+namespace EV
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- the class of slices used in the iteration -/
+def QCl (Adm : (E → ℝ) → Prop) (G : ℝ) (g : E → ℝ) : Prop :=
+  Adm g ∧ ContDiff ℝ 1 g ∧ ∀ z, ‖fderiv ℝ g z‖ ≤ 2 * G + 1
+
+/-- the hypotheses of `ql_exists` on the operator `𝒦` -/
+structure QLD (𝒦 : (E → ℝ) → E → E) (Adm : (E → ℝ) → Prop) (Q C G : ℝ) : Prop where
+  hC : 0 ≤ C
+  hG : 0 ≤ G
+  h0 : ∀ g, Adm g → ∀ z, Q < ‖z‖ → g z = 0
+  h1 : ∀ g, QCl Adm G g → ContDiff ℝ 1 (𝒦 g) ∧ ∀ z, ‖𝒦 g z‖ ≤ C ∧ ‖fderiv ℝ (𝒦 g) z‖ ≤ C
+  h3 : ∀ g g', QCl Adm G g → QCl Adm G g' →
+      ∀ ε, 0 ≤ ε → (∀ z, |g z - g' z| ≤ ε) → ∀ z, ‖𝒦 g z - 𝒦 g' z‖ ≤ C * ε
+  h4 : ∀ g g', QCl Adm G g → QCl Adm G g' →
+      ∀ ε N, 0 ≤ ε → 0 ≤ N → (∀ z, |g z - g' z| ≤ ε) →
+      (∀ z z', ‖fderiv ℝ g z - fderiv ℝ g' z'‖ ≤ ε + N * ‖z - z'‖) →
+      ∀ z z', ‖fderiv ℝ (𝒦 g) z - fderiv ℝ (𝒦 g') z'‖ ≤ C * (ε + (N + 1) * ‖z - z'‖)
+
+/-- time dependent families in the class -/
+structure QFam (Adm : (E → ℝ) → Prop) (G : ℝ) (f : ℝ → E → ℝ) : Prop where
+  cl : ∀ t, QCl Adm G (f t)
+  cont : Continuous (fun q : ℝ × E => f q.1 q.2)
+  dcont : Continuous (fun q : ℝ × E => fderiv ℝ (f q.1) q.2)
+
+variable {𝒦 : (E → ℝ) → E → E} {Adm : (E → ℝ) → Prop} {Q C G : ℝ}
+
+theorem QLD.lip (h : QLD 𝒦 Adm Q C G) {g : E → ℝ} (hg : QCl Adm G g) (z z' : E) :
+    ‖𝒦 g z - 𝒦 g z'‖ ≤ C * ‖z - z'‖ :=
+  convex_univ.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
+    (fun x _ => ((h.h1 g hg).1.differentiable one_ne_zero) x) (fun x _ => ((h.h1 g hg).2 x).2)
+    (mem_univ _) (mem_univ _)
+
+theorem QLD.field_cont [FiniteDimensional ℝ E] (h : QLD 𝒦 Adm Q C G) {f : ℝ → E → ℝ}
+    (hf : QFam Adm G f) : Continuous (fun q : ℝ × E => 𝒦 (f q.1) q.2) := by
+  rw [continuous_iff_continuousAt]
+  rintro ⟨t0, z0⟩
+  rw [Metric.continuousAt_iff']
+  intro ε hε
+  have hC := h.hC
+  have e1 := eventually_unif hf.cont (fun t => h.h0 _ (hf.cl t).1) t0
+    (show 0 < ε / (2 * (C + 1)) by positivity)
+  have e2 : ∀ᶠ z in 𝓝 z0, ‖z - z0‖ < ε / (2 * (C + 1)) := by
+    have := Metric.ball_mem_nhds z0 (show 0 < ε / (2 * (C + 1)) by positivity)
+    filter_upwards [this] with z hz
+    rwa [Metric.mem_ball, dist_eq_norm] at hz
+  rw [nhds_prod_eq]
+  filter_upwards [e1.prod_mk e2] with q hq
+  obtain ⟨a1, a2⟩ := hq
+  have b1 := h.h3 _ _ (hf.cl q.1) (hf.cl t0) _ (by positivity) a1 q.2
+  have b2 := h.lip (hf.cl t0) q.2 z0
+  rw [dist_eq_norm]
+  have b3 : C * ‖q.2 - z0‖ ≤ C * (ε / (2 * (C + 1))) := by gcongr
+  have b4 : C * (ε / (2 * (C + 1))) < ε / 2 := by
+    rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) (by positivity)]; nlinarith
+  calc ‖𝒦 (f q.1) q.2 - 𝒦 (f t0) z0‖
+      = ‖(𝒦 (f q.1) q.2 - 𝒦 (f t0) q.2) + (𝒦 (f t0) q.2 - 𝒦 (f t0) z0)‖ := by congr 1; abel
+    _ ≤ _ := norm_add_le _ _
+    _ < ε := by linarith
+
+theorem QLD.unif_fderiv [FiniteDimensional ℝ E] (h : QLD 𝒦 Adm Q C G) {g : E → ℝ}
+    (hg : QCl Adm G g) {ε : ℝ} (hε : 0 < ε) :
+    ∃ N, 0 ≤ N ∧ ∀ z z', ‖fderiv ℝ g z - fderiv ℝ g z'‖ ≤ ε + N * ‖z - z'‖ :=
+  exists_modulus (uniformContinuous_of_vanish (hg.2.1.continuous_fderiv one_ne_zero)
+    (fderiv_eq_zero_of_vanish (h.h0 g hg.1))) hg.2.2 hε
+
+theorem QLD.dfield_cont [FiniteDimensional ℝ E] (h : QLD 𝒦 Adm Q C G) {f : ℝ → E → ℝ}
+    (hf : QFam Adm G f) : Continuous (fun q : ℝ × E => fderiv ℝ (𝒦 (f q.1)) q.2) := by
+  rw [continuous_iff_continuousAt]
+  rintro ⟨t0, z0⟩
+  rw [Metric.continuousAt_iff']
+  intro ε hε
+  have hC := h.hC
+  set η := ε / (4 * (C + 1)) with hη
+  have hη0 : 0 < η := by positivity
+  obtain ⟨N, hN, HN⟩ := h.unif_fderiv (hf.cl t0) hη0
+  have e1 := eventually_unif hf.cont (fun t => h.h0 _ (hf.cl t).1) t0 hη0
+  have e1' := eventually_unif hf.dcont
+    (fun t => fderiv_eq_zero_of_vanish (h.h0 _ (hf.cl t).1)) t0 hη0
+  have e2 : ∀ᶠ z in 𝓝 z0, ‖z - z0‖ < η / (N + 1) := by
+    have := Metric.ball_mem_nhds z0 (show 0 < η / (N + 1) by positivity)
+    filter_upwards [this] with z hz
+    rwa [Metric.mem_ball, dist_eq_norm] at hz
+  rw [nhds_prod_eq]
+  filter_upwards [(e1.and e1').prod_mk e2] with q hq
+  obtain ⟨⟨a1, a1'⟩, a2⟩ := hq
+  have b1 := h.h4 _ _ (hf.cl q.1) (hf.cl t0) (2 * η) N (by positivity) hN
+    (fun z => (a1 z).trans (by linarith)) (fun z z' => by
+      have := norm_add_le (fderiv ℝ (f q.1) z - fderiv ℝ (f t0) z)
+        (fderiv ℝ (f t0) z - fderiv ℝ (f t0) z')
+      rw [sub_add_sub_cancel] at this
+      linarith [a1' z, HN z z']) q.2 z0
+  rw [dist_eq_norm]
+  have b3 : (N + 1) * ‖q.2 - z0‖ ≤ η := by
+    rw [lt_div_iff₀ (by positivity)] at a2; linarith
+  have b4 : C * (2 * η + (N + 1) * ‖q.2 - z0‖) ≤ C * (3 * η) := by gcongr; linarith
+  have b5 : C * (3 * η) < ε := by
+    rw [hη, mul_div_assoc', mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith
+  exact b1.trans_lt (b4.trans_lt b5)
+
+/-- the flow of the field generated by a family in the class -/
+abbrev QFlow (𝒦 : (E → ℝ) → E → E) (f : ℝ → E → ℝ) (Φ : ℝ → ℝ → E → E)
+    (W : ℝ → ℝ → E → E →L[ℝ] E) : Prop :=
+  IsFlow (fun t z => 𝒦 (f t) z) (fun t z => fderiv ℝ (𝒦 (f t)) z) Φ W
+
+theorem QLD.exists_flow [FiniteDimensional ℝ E] (h : QLD 𝒦 Adm Q C G) {f : ℝ → E → ℝ}
+    (hf : QFam Adm G f) : ∃ Φ W, QFlow 𝒦 f Φ W :=
+  EV.exists_flow _ _ (h.field_cont hf)
+    (fun t y => (((h.h1 _ (hf.cl t)).1.differentiable one_ne_zero) y).hasFDerivAt)
+    (h.dfield_cont hf) C (fun t y => ((h.h1 _ (hf.cl t)).2 y).2)
+
+section flow
+variable {f f' : ℝ → E → ℝ} {Φ Φ' : ℝ → ℝ → E → E} {W W' : ℝ → ℝ → E → E →L[ℝ] E}
+
+theorem QLD.W_bound (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hΦ : QFlow 𝒦 f Φ W)
+    {t : ℝ} (ht : 0 ≤ t) (hct : C * t ≤ 1 / 2) (z : E) : ∀ s ∈ Icc 0 t, ‖W s t z‖ ≤ 2 := by
+  intro s hs
+  have := small_ode (u := fun s => W s t z) ht h.hC le_rfl hct
+    (fun s _ => hΦ.W_deriv s t z) (fun s _ => by
+      rw [add_zero]
+      refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+      gcongr
+      exact ((h.h1 _ (hf.cl s)).2 _).2) s hs
+  simp only [hΦ.W_self] at this
+  linarith [ContinuousLinearMap.norm_id_le (𝕜 := ℝ) (E := E)]
+
+/-- comparison of two flows -/
+theorem QLD.flow_cmp (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hf' : QFam Adm G f')
+    (hΦ : QFlow 𝒦 f Φ W) (hΦ' : QFlow 𝒦 f' Φ' W')
+    {t : ℝ} (ht : 0 ≤ t) (hct : C * t ≤ 1 / 2) {e : ℝ} (he : 0 ≤ e)
+    (hff : ∀ s z, |f s z - f' s z| ≤ e) (z z' : E) :
+    ∀ s ∈ Icc 0 t, ‖Φ s t z - Φ' s t z'‖ ≤ 2 * ‖z - z'‖ + 2 * t * (C * e) := by
+  intro s hs
+  have := small_ode (u := fun s => Φ s t z - Φ' s t z') ht h.hC (mul_nonneg h.hC he) hct
+    (fun s _ => (hΦ.deriv s t z).sub (hΦ'.deriv s t z')) (fun s _ => by
+      have a1 := h.lip (hf.cl s) (Φ s t z) (Φ' s t z')
+      have a2 := h.h3 _ _ (hf.cl s) (hf'.cl s) e he (hff s) (Φ' s t z')
+      have a3 := norm_add_le (𝒦 (f s) (Φ s t z) - 𝒦 (f s) (Φ' s t z'))
+        (𝒦 (f s) (Φ' s t z') - 𝒦 (f' s) (Φ' s t z'))
+      rw [sub_add_sub_cancel] at a3
+      linarith) s hs
+  simpa only [hΦ.self, hΦ'.self] using this
+
+/-- comparison of the derivatives of two flows -/
+theorem QLD.W_cmp (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hf' : QFam Adm G f')
+    (hΦ : QFlow 𝒦 f Φ W) (hΦ' : QFlow 𝒦 f' Φ' W')
+    {t : ℝ} (ht : 0 ≤ t) (hct : C * t ≤ 1 / 2) {e ε N : ℝ} (he : 0 ≤ e) (heε : e ≤ ε) (hN : 0 ≤ N)
+    (hff : ∀ s z, |f s z - f' s z| ≤ e)
+    (hdf : ∀ s z z', ‖fderiv ℝ (f s) z - fderiv ℝ (f' s) z'‖ ≤ ε + N * ‖z - z'‖) (z z' : E) :
+    ∀ s ∈ Icc 0 t, ‖W s t z - W' s t z'‖ ≤
+      4 * t * C * (ε + (N + 1) * (2 * ‖z - z'‖ + 2 * t * (C * e))) := by
+  intro s hs
+  have hC := h.hC
+  have hε : 0 ≤ ε := he.trans heε
+  have := small_ode (u := fun s => W s t z - W' s t z')
+    (δ := C * (ε + (N + 1) * (2 * ‖z - z'‖ + 2 * t * (C * e))) * 2)
+    ht h.hC (by positivity) hct
+    (fun s _ => (hΦ.W_deriv s t z).sub (hΦ'.W_deriv s t z')) (fun s hs => by
+      have a1 := h.h4 _ _ (hf.cl s) (hf'.cl s) ε N hε hN (fun z => (hff s z).trans heε) (hdf s)
+        (Φ s t z) (Φ' s t z')
+      have a2 := h.flow_cmp hf hf' hΦ hΦ' ht hct he hff z z' s hs
+      have a3 := h.W_bound hf' hΦ' ht hct z' s hs
+      have a4 := ((h.h1 _ (hf.cl s)).2 (Φ s t z)).2
+      set D1 := fderiv ℝ (𝒦 (f s)) (Φ s t z)
+      set D2 := fderiv ℝ (𝒦 (f' s)) (Φ' s t z')
+      have a5 : D1.comp (W s t z) - D2.comp (W' s t z')
+          = D1.comp (W s t z - W' s t z') + (D1 - D2).comp (W' s t z') := by
+        ext y; simp
+      rw [a5]
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+      · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+        gcongr
+      · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+        have a6 : ‖D1 - D2‖ ≤ C * (ε + (N + 1) * (2 * ‖z - z'‖ + 2 * t * (C * e))) :=
+          a1.trans (by gcongr)
+        gcongr) s hs
+  simp only [hΦ.W_self, hΦ'.W_self, sub_self, norm_zero, mul_zero, zero_add] at this
+  linarith
+
+end flow
+
+/-- the iteration step -/
+def qstep (T0 : ℝ) (g0 : E → ℝ) (Φ : ℝ → ℝ → E → E) : ℝ → E → ℝ :=
+  fun t z => g0 (Φ 0 (clamp T0 t) z)
+
+section step
+variable {f f' : ℝ → E → ℝ} {Φ Φ' : ℝ → ℝ → E → E} {W W' : ℝ → ℝ → E → E →L[ℝ] E} {g0 : E → ℝ}
+  {T0 : ℝ}
+
+theorem qstep_hasFDerivAt (hg0 : ContDiff ℝ 1 g0) (hΦ : QFlow 𝒦 f Φ W) (t : ℝ) (z : E) :
+    HasFDerivAt (qstep T0 g0 Φ t)
+      ((fderiv ℝ g0 (Φ 0 (clamp T0 t) z)).comp (W 0 (clamp T0 t) z)) z :=
+  ((hg0.differentiable one_ne_zero) _).hasFDerivAt.comp z (hΦ.hasFDeriv 0 (clamp T0 t) z)
+
+theorem qstep_fderiv (hg0 : ContDiff ℝ 1 g0) (hΦ : QFlow 𝒦 f Φ W) (t : ℝ) (z : E) :
+    fderiv ℝ (qstep T0 g0 Φ t) z =
+      (fderiv ℝ g0 (Φ 0 (clamp T0 t) z)).comp (W 0 (clamp T0 t) z) :=
+  (qstep_hasFDerivAt hg0 hΦ t z).fderiv
+
+theorem QLD.qstep_fam (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hΦ : QFlow 𝒦 f Φ W)
+    (hT0 : 0 ≤ T0) (hct : C * T0 ≤ 1 / 2)
+    (hg0 : ContDiff ℝ 1 g0) (hg0' : ∀ z, ‖fderiv ℝ g0 z‖ ≤ G)
+    (hadm : ∀ t, Adm (qstep T0 g0 Φ t)) : QFam Adm G (qstep T0 g0 Φ) := by
+  have c1 : Continuous (fun q : ℝ × E => Φ 0 (clamp T0 q.1) q.2) :=
+    hΦ.cont.comp (continuous_const.prodMk
+      (((continuous_clamp T0).comp continuous_fst).prodMk continuous_snd))
+  have c2 : Continuous (fun q : ℝ × E => W 0 (clamp T0 q.1) q.2) :=
+    hΦ.W_cont.comp (continuous_const.prodMk
+      (((continuous_clamp T0).comp continuous_fst).prodMk continuous_snd))
+  have c3 : Continuous (fun q : ℝ × E => fderiv ℝ (qstep T0 g0 Φ q.1) q.2) := by
+    simp only [qstep_fderiv hg0 hΦ]
+    exact ((hg0.continuous_fderiv one_ne_zero).comp c1).clm_comp c2
+  refine ⟨fun t => ⟨hadm t, ?_, fun z => ?_⟩, hg0.continuous.comp c1, c3⟩
+  · rw [contDiff_one_iff_fderiv]
+    exact ⟨fun z => (qstep_hasFDerivAt hg0 hΦ t z).differentiableAt,
+      c3.comp (continuous_const.prodMk continuous_id)⟩
+  · rw [qstep_fderiv hg0 hΦ]
+    refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+    have hc := clamp_mem hT0 t
+    have hct' : C * clamp T0 t ≤ 1 / 2 :=
+      (mul_le_mul_of_nonneg_left hc.2 h.hC).trans hct
+    have a1 := h.W_bound hf hΦ hc.1 hct' z 0 (left_mem_Icc.2 hc.1)
+    have a2 : ‖fderiv ℝ g0 (Φ 0 (clamp T0 t) z)‖ * ‖W 0 (clamp T0 t) z‖ ≤ G * 2 := by
+      have := h.hG
+      gcongr
+      exact hg0' _
+    linarith
+
+theorem QLD.qstep_C0 (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hf' : QFam Adm G f')
+    (hΦ : QFlow 𝒦 f Φ W) (hΦ' : QFlow 𝒦 f' Φ' W')
+    (hT0 : 0 ≤ T0) (hct : C * T0 ≤ 1 / 2) (hGT : 8 * G * T0 * C ≤ 1 / 2)
+    (hg0 : ContDiff ℝ 1 g0) (hg0' : ∀ z, ‖fderiv ℝ g0 z‖ ≤ G)
+    {e : ℝ} (he : 0 ≤ e) (hff : ∀ s z, |f s z - f' s z| ≤ e) (t : ℝ) (z : E) :
+    |qstep T0 g0 Φ t z - qstep T0 g0 Φ' t z| ≤ e / 2 := by
+  have hc := clamp_mem hT0 t
+  have hC := h.hC
+  have hG := h.hG
+  have hct' : C * clamp T0 t ≤ 1 / 2 := (mul_le_mul_of_nonneg_left hc.2 h.hC).trans hct
+  have a1 := h.flow_cmp hf hf' hΦ hΦ' hc.1 hct' he hff z z 0 (left_mem_Icc.2 hc.1)
+  have a2 : |g0 (Φ 0 (clamp T0 t) z) - g0 (Φ' 0 (clamp T0 t) z)|
+      ≤ G * ‖Φ 0 (clamp T0 t) z - Φ' 0 (clamp T0 t) z‖ :=
+    convex_univ.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
+      (fun x _ => (hg0.differentiable one_ne_zero) x) (fun x _ => hg0' x) (mem_univ _) (mem_univ _)
+  rw [sub_self, norm_zero, mul_zero, zero_add] at a1
+  have a3 : 2 * clamp T0 t * (C * e) ≤ 2 * T0 * (C * e) := by gcongr; exact hc.2
+  have a4 : G * ‖Φ 0 (clamp T0 t) z - Φ' 0 (clamp T0 t) z‖ ≤ G * (2 * T0 * (C * e)) := by
+    gcongr; exact a1.trans a3
+  have a5 : 8 * G * T0 * C * e ≤ 1 / 2 * e := by gcongr
+  simp only [qstep]
+  refine a2.trans (a4.trans ?_)
+  nlinarith
+
+theorem QLD.qstep_C1 (h : QLD 𝒦 Adm Q C G) (hf : QFam Adm G f) (hf' : QFam Adm G f')
+    (hΦ : QFlow 𝒦 f Φ W) (hΦ' : QFlow 𝒦 f' Φ' W')
+    (hT0 : 0 ≤ T0) (hct : C * T0 ≤ 1 / 2) (hGT : 8 * G * T0 * C ≤ 1 / 2)
+    (hg0 : ContDiff ℝ 1 g0) (hg0' : ∀ z, ‖fderiv ℝ g0 z‖ ≤ G)
+    {e ε N ε₁ N₁ : ℝ} (he : 0 ≤ e) (heε : e ≤ ε) (hN : 0 ≤ N) (hN₁ : 0 ≤ N₁)
+    (hmod : ∀ z z', ‖fderiv ℝ g0 z - fderiv ℝ g0 z'‖ ≤ ε₁ + N₁ * ‖z - z'‖)
+    (hff : ∀ s z, |f s z - f' s z| ≤ e)
+    (hdf : ∀ s z z', ‖fderiv ℝ (f s) z - fderiv ℝ (f' s) z'‖ ≤ ε + N * ‖z - z'‖)
+    (t : ℝ) (z z' : E) :
+    ‖fderiv ℝ (qstep T0 g0 Φ t) z - fderiv ℝ (qstep T0 g0 Φ' t) z'‖ ≤
+      2 * (ε₁ + N₁ * (2 * ‖z - z'‖ + e))
+        + 1 / 4 * (ε + (N + 1) * (2 * ‖z - z'‖ + e)) := by
+  have hc := clamp_mem hT0 t
+  have hC := h.hC
+  have hG := h.hG
+  have hct' : C * clamp T0 t ≤ 1 / 2 := (mul_le_mul_of_nonneg_left hc.2 h.hC).trans hct
+  have a1 := h.flow_cmp hf hf' hΦ hΦ' hc.1 hct' he hff z z' 0 (left_mem_Icc.2 hc.1)
+  have a2 := h.W_cmp hf hf' hΦ hΦ' hc.1 hct' he heε hN hff hdf z z' 0 (left_mem_Icc.2 hc.1)
+  have a3 := h.W_bound hf' hΦ' hc.1 hct' z' 0 (left_mem_Icc.2 hc.1)
+  have a4 := hmod (Φ 0 (clamp T0 t) z) (Φ' 0 (clamp T0 t) z')
+  have hε : 0 ≤ ε := he.trans heε
+  have hd : 2 * clamp T0 t * (C * e) ≤ e := by
+    have : C * clamp T0 t * e ≤ 1 / 2 * e := by gcongr
+    linarith
+  rw [qstep_fderiv hg0 hΦ, qstep_fderiv hg0 hΦ']
+  set τ := clamp T0 t
+  set D1 := fderiv ℝ g0 (Φ 0 τ z)
+  set D2 := fderiv ℝ g0 (Φ' 0 τ z')
+  have a5 : D1.comp (W 0 τ z) - D2.comp (W' 0 τ z')
+      = (D1 - D2).comp (W' 0 τ z') + D1.comp (W 0 τ z - W' 0 τ z') := by
+    ext y; simp
+  rw [a5]
+  have hδ0 : 0 ≤ ‖z - z'‖ := norm_nonneg _
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+    have b1 : ‖D1 - D2‖ ≤ ε₁ + N₁ * (2 * ‖z - z'‖ + e) := by
+      refine a4.trans ?_
+      gcongr
+      linarith
+    have b2 : 0 ≤ ε₁ + N₁ * (2 * ‖z - z'‖ + e) := (norm_nonneg _).trans b1
+    rw [mul_comm]
+    gcongr
+  · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+    set X := ε + (N + 1) * (2 * ‖z - z'‖ + e) with hX
+    have hX0 : 0 ≤ X := by positivity
+    have b3 : ‖W 0 τ z - W' 0 τ z'‖ ≤ 4 * T0 * C * X := by
+      refine a2.trans ?_
+      have : 0 ≤ T0 * C := by positivity
+      have hτ : τ ≤ T0 := hc.2
+      have hτ0 : 0 ≤ τ := hc.1
+      have hX' : ε + (N + 1) * (2 * ‖z - z'‖ + 2 * τ * (C * e)) ≤ X := by rw [hX]; gcongr
+      gcongr
+    have b4 : ‖D1‖ * ‖W 0 τ z - W' 0 τ z'‖ ≤ G * (4 * T0 * C * X) := by
+      gcongr
+      exact hg0' _
+    have b5 : 8 * G * T0 * C * X ≤ 1 / 2 * X := by gcongr
+    linarith
+
+end step
+
+end EV

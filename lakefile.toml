@@ -1,0 +1,70 @@
+name = "RelativityTheorems"
+version = "0.1.0"
+defaultTargets = ["ZerothLaw", "MathlibExt", "Birkhoff", "EV", "LP", "KerrModeStability", "StaticUniqueness", "Hawking", "EulerShock", "KerrCauchyHorizon", "EinsteinVlasov", "BDNK"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "ZerothLaw"
+srcDir = "zeroth-law"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "MathlibExt"
+srcDir = "zeroth-law"
+globs = ["MathlibExt.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "Birkhoff"
+srcDir = "birkhoff"
+
+[[lean_lib]]
+name = "EV"
+srcDir = "einstein-vlasov-spherical"
+globs = ["EV.+"]
+
+[[lean_lib]]
+name = "LP"
+srcDir = "larson-penston"
+globs = ["LP.+"]
+
+[[lean_lib]]
+name = "KerrModeStability"
+srcDir = "kerr-mode-stability"
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "StaticUniqueness"
+srcDir = "static-uniqueness"
+globs = ["StaticUniqueness.+"]
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "Hawking"
+srcDir = "hawking-radiation"
+globs = ["Hawking.+"]
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "EulerShock"
+srcDir = "euler-shock-formation"
+globs = ["EulerShock.+"]
+
+[[lean_lib]]
+name = "KerrCauchyHorizon"
+srcDir = "kerr-cauchy-horizon"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "EinsteinVlasov"
+srcDir = "einstein-vlasov-minkowski"
+globs = ["EinsteinVlasov.+"]
+
+[[lean_lib]]
+name = "BDNK"
+srcDir = "bdnk-hydrodynamics"
+globs = ["BDNK.+"]
