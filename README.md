@@ -62,3 +62,8 @@ lake env lean Axioms.lean
 The three files in `zeroth-law/MathlibExt` are copied unchanged from
 [atlas-lean](https://github.com/facebookresearch/atlas-lean), copyright Meta Platforms, Inc. and affiliates. Their licence is in
 [`zeroth-law/LICENSE-ATLAS`](zeroth-law/LICENSE-ATLAS). The theorems belong to the authors named above and in each folder.
+
+## Contributors
+
+- [mengqilu26-ops](https://github.com/mengqilu26-ops) started and directed the project.
+- Claude, an AI model by Anthropic, wrote the definitions, statements and proofs.
