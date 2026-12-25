@@ -11,3 +11,4 @@ import TrappedSurfaceFormation.ShearEstimate
 import TrappedSurfaceFormation.DataComparison
 import TrappedSurfaceFormation.Main
 import TrappedSurfaceFormation.Example
+import TrappedSurfaceFormation.FlatDevelopment

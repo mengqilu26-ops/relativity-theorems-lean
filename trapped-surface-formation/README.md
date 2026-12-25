@@ -50,8 +50,9 @@ statement.
 | `Focusing.lean` | the one-dimensional focusing estimates |
 | `Main.lean` | in a development satisfying `SlabBounds` with constant `K`, `S_{a,δ}` is trapped once the pulse exceeds `2(r₀-a)/r₀²` and `δ` is small depending on `r₀`, `a`, `K` and the lower bound of the pulse; if `∫\|χ̂₀\|² ≤ M' < 2/r₀` and `δ` is small, no sphere `S_{0,v}` is trapped (this part uses no bounds, only that a development is given); the final implication |
 | `Example.lean` | consistency check: the Minkowski light cone satisfies the conditions on the data |
+| `FlatDevelopment.lean` | consistency check: flat space is a development of the light cone data, satisfies `SlabBounds` with a constant that does not depend on `δ`, and has no trapped sphere `S_{u,v}` (`exists_flat_development`) |
 
-`Frames.lean`, `ShearAlgebra.lean`, `Regularity.lean` and `DataComparison.lean` hold supporting lemmas.
+`FlatDevelopmentPullback.lean`, `FlatDevelopmentReparam.lean`, `Frames.lean`, `ShearAlgebra.lean`, `Regularity.lean` and `DataComparison.lean` hold supporting lemmas.
 
 ## Choices in the statement
 
@@ -61,8 +62,8 @@ statement.
 - A datum is the family of metrics `γ_v` on the outgoing cone, with `Ω = 1` on both initial cones and
   the constraint equation as a condition. That every free shear gives such a family for small `δ` (an
   ordinary differential equation along the generators) is not proved in Lean.
-- `Example.lean` covers only the data. No development is constructed in Lean, not even flat space. By
-  hand, `γ = (r₀-u+v)² γ̊`, `Ω = 1`, `b = 0` on the slab is one for the light cone data.
+- The only development constructed in Lean is flat space, `γ = (r₀-u+v)² γ̊`, `Ω = 1`, `b = 0` on the slab, for the light cone
+  data. Its shear is zero.
 - The threshold is proved to be below `2/r₀`, so both halves of the theorem can hold for the same data.
   That data with a non-zero pulse satisfying all the bounds exist is not proved in Lean.
 
