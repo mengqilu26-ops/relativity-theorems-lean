@@ -25,7 +25,7 @@ Only the hypotheses of the theorem. There is no `sorry` and no added axiom; `#pr
 * `M` is a smooth Hausdorff manifold without boundary, of any finite dimension (not just 4).
 * `S : Lorentzian.Spacetime I M` is a smooth metric of signature `(-,+,…,+)` with its Levi-Civita
   connection and a time orientation. This definition and the Ricci tensor are ATLAS's own, copied
-  unchanged into `MathlibExt/`.
+  unchanged into [`atlas-lean/MathlibExt`](../atlas-lean/).
 * The definitions of Killing field, Killing horizon, surface gravity, scalar curvature, Einstein's equation
   and the dominant energy condition are in `ZerothLaw/Defs.lean`.
 
@@ -56,4 +56,5 @@ Only the hypotheses of the theorem. There is no `sorry` and no added axiom; `#pr
 ## Building
 
 See the [top-level README](../README.md). From the top folder: `lake build ZerothLaw`. The files compile with Lean and Mathlib
-4.35.0, which this repository uses, and with 4.36.0, which ATLAS uses. `LICENSE-ATLAS` covers the three files under `MathlibExt/`.
+4.35.0, which this repository uses, and with 4.36.0, which ATLAS uses. The files copied from ATLAS are in
+[`atlas-lean`](../atlas-lean/), with their licence.

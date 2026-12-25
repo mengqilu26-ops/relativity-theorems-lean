@@ -1,6 +1,6 @@
 name = "RelativityTheorems"
-version = "0.1.0"
-defaultTargets = ["ZerothLaw", "MathlibExt", "Birkhoff", "EV", "LP", "KerrModeStability", "StaticUniqueness", "Hawking", "EulerShock", "KerrCauchyHorizon", "EinsteinVlasov", "BDNK"]
+version = "0.2.0"
+defaultTargets = ["ZerothLaw", "MathlibExt", "Birkhoff", "EV", "LP", "KerrModeStability", "Smarr", "StaticUniqueness", "Hawking", "TrappedSurfaceFormation", "EulerShock", "KerrCauchyHorizon", "EinsteinVlasov", "BDNK"]
 
 [[require]]
 name = "mathlib"
@@ -14,7 +14,7 @@ leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
 name = "MathlibExt"
-srcDir = "zeroth-law"
+srcDir = "atlas-lean"
 globs = ["MathlibExt.+"]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
@@ -38,6 +38,10 @@ srcDir = "kerr-mode-stability"
 leanOptions = { autoImplicit = false }
 
 [[lean_lib]]
+name = "Smarr"
+srcDir = "smarr-formula"
+
+[[lean_lib]]
 name = "StaticUniqueness"
 srcDir = "static-uniqueness"
 globs = ["StaticUniqueness.+"]
@@ -48,6 +52,11 @@ name = "Hawking"
 srcDir = "hawking-radiation"
 globs = ["Hawking.+"]
 leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "TrappedSurfaceFormation"
+srcDir = "trapped-surface-formation"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
 name = "EulerShock"

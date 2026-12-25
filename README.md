@@ -1,11 +1,11 @@
 # Theorems of relativity in Lean 4
 
-Lean 4 formalizations of eleven theorems about black holes, gravitational collapse and relativistic matter. The
+Lean 4 formalizations of thirteen theorems about black holes, gravitational collapse and relativistic matter. The
 statements come from the roadmap pages in
 [facebookresearch/atlas-lean pull request 41569](https://github.com/facebookresearch/atlas-lean/pull/41569).
 
-**Not every theorem is proved in full.** Five are proved (for Kerr mode stability, only the case of growing modes,
-`Im ω > 0`), two rest on stated hypotheses, and four are proved only in part. No
+**Not every theorem is proved in full.** Six are proved (for Kerr mode stability, only the case of growing modes,
+`Im ω > 0`), three rest on stated hypotheses, and four are proved only in part. No
 file uses `sorry` or adds an axiom: whatever is unproved is either an explicit hypothesis of the Lean theorem or is missing,
 and the README in each folder says which.
 
@@ -18,6 +18,7 @@ and the README in each folder says which.
 | [`einstein-vlasov-spherical`](einstein-vlasov-spherical/) | Rein–Rendall: local existence, uniqueness, continuation and small-data global existence for the spherically symmetric Einstein–Vlasov system. Starts from the reduced equations | `EV.local_existence`, `EV.small_data_global` |
 | [`larson-penston`](larson-penston/) | Guo–Hadžić–Jang: existence of the Larson–Penston self-similar collapse of an isothermal gas | `LarsonPenston.larson_penston_collapse` |
 | [`kerr-mode-stability`](kerr-mode-stability/) | Whiting's mode stability of subextremal Kerr: no mode solution of the Teukolsky equation with `Im ω > 0`. Real frequencies are not covered | `KerrModeStability.whiting_mode_stability` |
+| [`smarr-formula`](smarr-formula/) | Smarr's mass formula: `M = 2 Ω_H J + κA/4π + Φ_H Q` for Kerr–Newman black holes, and `M = 2 Ω_H J + κA/4π` for vacuum black holes with a second Killing field and one spherical horizon of constant surface gravity. That Kerr–Newman solves the Einstein–Maxwell equations is not proved | `Smarr.KerrNewman.smarr_formula_geometric`, `Smarr.OrientedSpacetime.smarr_formula` |
 
 ## Proved from stated hypotheses
 
@@ -25,6 +26,7 @@ and the README in each folder says which.
 | --- | --- | --- |
 | [`static-uniqueness`](static-uniqueness/) | Israel; Bunting–Masood-ul-Alam: an asymptotically flat static vacuum black hole with non-degenerate horizon is Schwarzschild | The rigidity case of the positive mass theorem, for a metric of low regularity (`PositiveMassRigidity`) |
 | [`hawking-radiation`](hawking-radiation/) | Hawking radiation: the late-time flux in each angular mode is thermal at temperature `κ/2π`, times the grey-body factor | The short-distance form of the two-point function at the horizon, and no incoming radiation. The four-dimensional quantum field is not constructed |
+| [`trapped-surface-formation`](trapped-surface-formation/) | Christodoulou: a short, strong enough pulse of incoming gravitational waves forms a trapped surface | Christodoulou's existence theorem with its estimates (`SemiglobalExistence`), which is the longest part of his proof. What is proved is the last step: from those estimates, a trapped surface forms |
 
 ## Proved in part
 
@@ -49,7 +51,7 @@ The repository is one Lake project, using Lean 4.35.0 and Mathlib v4.35.0.
 
 ```
 lake exe cache get      # download prebuilt Mathlib
-lake build              # build all eleven
+lake build              # build everything
 lake build Birkhoff     # or build one; the names are in lakefile.toml
 lake env lean Axioms.lean
 ```
@@ -59,9 +61,9 @@ lake env lean Axioms.lean
 
 ## Credits
 
-The three files in `zeroth-law/MathlibExt` are copied unchanged from
+The four files in `atlas-lean/MathlibExt` are copied unchanged from
 [atlas-lean](https://github.com/facebookresearch/atlas-lean), copyright Meta Platforms, Inc. and affiliates. Their licence is in
-[`zeroth-law/LICENSE-ATLAS`](zeroth-law/LICENSE-ATLAS). The theorems belong to the authors named above and in each folder.
+[`atlas-lean/LICENSE`](atlas-lean/LICENSE). The theorems belong to the authors named above and in each folder.
 
 ## Contributors
 

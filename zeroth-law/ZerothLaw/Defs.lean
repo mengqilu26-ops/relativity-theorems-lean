@@ -8,7 +8,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Everything needed to state the zeroth law of black hole mechanics (Bardeen, Carter, Hawking 1973).
 The spacetime itself (`Lorentzian.Spacetime`: a smooth Lorentzian metric of signature `(-,+,…,+)`,
 its Levi-Civita connection and a time orientation) and its Ricci tensor (`Spacetime.ricci`) are
-those of the ATLAS library, copied unchanged under `MathlibExt/`.
+those of the ATLAS library, copied unchanged under `atlas-lean/MathlibExt/`.
 -/
 
 open Bundle Set

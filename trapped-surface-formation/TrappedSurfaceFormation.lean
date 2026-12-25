@@ -1,0 +1,13 @@
+import TrappedSurfaceFormation.Defs
+import TrappedSurfaceFormation.Frames
+import TrappedSurfaceFormation.Raychaudhuri
+import TrappedSurfaceFormation.CurvatureSymmetry
+import TrappedSurfaceFormation.ShearAlgebra
+import TrappedSurfaceFormation.NullStructure
+import TrappedSurfaceFormation.Trapped
+import TrappedSurfaceFormation.Focusing
+import TrappedSurfaceFormation.Regularity
+import TrappedSurfaceFormation.ShearEstimate
+import TrappedSurfaceFormation.DataComparison
+import TrappedSurfaceFormation.Main
+import TrappedSurfaceFormation.Example

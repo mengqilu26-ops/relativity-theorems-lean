@@ -3,8 +3,10 @@ import Birkhoff
 import EV.Main
 import LP.Main
 import KerrModeStability
+import Smarr
 import StaticUniqueness.Main
 import Hawking.Main
+import TrappedSurfaceFormation
 import EulerShock.All
 import KerrCauchyHorizon
 import EinsteinVlasov.Main
@@ -26,10 +28,13 @@ Prints the axioms used by the main theorems of every folder. After `lake build`,
 #print axioms EV.small_data_global
 #print axioms LarsonPenston.larson_penston_collapse
 #print axioms KerrModeStability.whiting_mode_stability
+#print axioms Smarr.KerrNewman.smarr_formula_geometric
+#print axioms Smarr.OrientedSpacetime.smarr_formula
 
 -- Proved from stated hypotheses
 #print axioms StaticUniqueness.static_black_hole_uniqueness
 #print axioms Hawking.hawking_radiation
+#print axioms ShortPulse.trappedSurfaceFormation_of_semiglobalExistence
 
 -- Proved in part
 #print axioms RelEuler.finite_lifespan
