@@ -14,3 +14,4 @@ import Smarr.Manifold
 import Smarr.KerrNewman
 import Smarr.KerrNewmanKomar
 import Smarr.ManifoldExample
+import Smarr.EinsteinMaxwell
