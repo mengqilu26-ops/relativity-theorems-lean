@@ -11,7 +11,7 @@ namespace BDNK.Shock
 open BDNK
 
 /-- For every upstream velocity `vm > 1/√2` there is a shock, with explicit downstream state. -/
-theorem shock_exists {e η₀ εm vm : ℝ} (he : 0 < e) (he1 : e < 1) (h0 : 0 < εm) (hv : 0 < vm)
+theorem shock_exists {e η₀ εm vm : ℝ} (he : 0 < e) (he1 : e ≤ 1) (h0 : 0 < εm) (hv : 0 < vm)
     (h : 1/2 < vm^2) :
     IsShock (sharpFluid e η₀) εm vm (εm*(8*vm^2-1)/3) (√((vm^2+1)/(8*vm^2-1))) := by
   have hd : 0 < 8*vm^2-1 := by linarith
@@ -40,12 +40,12 @@ theorem shock_exists {e η₀ εm vm : ℝ} (he : 0 < e) (he1 : e < 1) (h0 : 0 <
     field_simp
 
 /-- The equations of `sharpFluid` are causal at every regular state of positive energy density. -/
-theorem sharpFluid_causal {e η₀ : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) {φ : Fields} {p : Pt}
+theorem sharpFluid_causal {e η₀ : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) {φ : Fields} {p : Pt}
     (h : RegularAt (sharpFluid e η₀) φ p) (hE : 0 < φ.ε p) :
     Causal (φ.g p) (fluidSymbol (sharpFluid e η₀) φ p) (fluidTangent φ p) :=
   (fluid_causal_iff h (sharpFluid_basic he he1 hη hE)).2 (sharpFluid_causalIneq he he1 hη hE)
 
-private theorem pd_eq_zero_of_ne {F : Pt → ℝ} (hF : ∀ p p' : Pt, p 1 = p' 1 → F p = F p')
+theorem pd_eq_zero_of_ne {F : Pt → ℝ} (hF : ∀ p p' : Pt, p 1 = p' 1 → F p = F p')
     {m : Fin 4} (hm : m ≠ 1) (p : Pt) : pd m F p = 0 := by
   unfold pd
   by_cases h : DifferentiableAt ℝ F p
@@ -57,7 +57,7 @@ private theorem pd_eq_zero_of_ne {F : Pt → ℝ} (hF : ∀ p p' : Pt, p 1 = p' 
     exact h1.unique h2
   · simp [fderiv_zero_of_not_differentiableAt h]
 
-private theorem planar_dep {C : Fluid} {ε v : ℝ → ℝ} (dε : Differentiable ℝ ε) (dv : Differentiable ℝ v)
+theorem planar_dep {C : Fluid} {ε v : ℝ → ℝ} (dε : Differentiable ℝ ε) (dv : Differentiable ℝ v)
     (m n : Fin 4) (p p' : Pt) (h : p 1 = p' 1) :
     (planar ε v).stress C m n p = (planar ε v).stress C m n p' := by
   have h1 : ∀ i f, Differentiable ℝ f → pd i (fun y => f (y 1)) p = pd i (fun y => f (y 1)) p' := by
@@ -74,7 +74,7 @@ private theorem planar_dep {C : Fluid} {ε v : ℝ → ℝ} (dε : Differentiabl
     Fields.expansion, Fields.accel, Fields.covULow, Fields.projUp, Fields.projLow, Fields.uLow, hU, he,
     hu, hε, hg]
 
-private theorem planar_symm {C : Fluid} {ε v : ℝ → ℝ} (p : Pt) :
+theorem planar_symm {C : Fluid} {ε v : ℝ → ℝ} (p : Pt) :
     (planar ε v).stress C 1 0 p = (planar ε v).stress C 0 1 p := by
   have hP : ∀ a b, (planar ε v).projUp a b p = (planar ε v).projUp b a p := by
     intro a b
@@ -100,7 +100,7 @@ private theorem planar_symm {C : Fluid} {ε v : ℝ → ℝ} (p : Pt) :
   rw [hs, hP 1 0]; ring
 
 /-- For C² planar fields, the equations of motion `∇_m T^{mn} = 0` make `T¹¹` and `T⁰¹` constant. -/
-theorem flux_const_of_divStress {e η₀ : ℝ} (he : 0 < e) (he1 : e < 1) {ε v : ℝ → ℝ}
+theorem flux_const_of_divStress {e η₀ : ℝ} (he : 0 < e) (he1 : e ≤ 1) {ε v : ℝ → ℝ}
     (hε : ContDiff ℝ 2 ε) (hv : ContDiff ℝ 2 v) (h0 : ∀ x, 0 < ε x)
     (h : ∀ n p, (planar ε v).divStress (sharpFluid e η₀) n p = 0) :
     (∃ k, ∀ p, (planar ε v).stress (sharpFluid e η₀) 1 1 p = k) ∧
@@ -163,7 +163,7 @@ theorem no_stationary_solution_of_strong_shock {e : ℝ} (he : 0 < e) (he1 : e <
   obtain ⟨V, H⟩ := no_profile_of_strong_shock he he1
   refine ⟨V, fun η₀ hη εm vm εp vp hV hs => ?_⟩
   rintro ⟨ε, v, hε, hv, h0, hd, h1, h2, h3, h4⟩
-  obtain ⟨k1, k2⟩ := flux_const_of_divStress he he1 hε hv h0 hd
+  obtain ⟨k1, k2⟩ := flux_const_of_divStress he he1.le hε hv h0 hd
   exact H η₀ hη _ _ _ _ hV hs ⟨ε, v, hε.of_le (by norm_num), hv.of_le (by norm_num), h0, k1, k2, h1, h2, h3, h4⟩
 
 end BDNK.Shock

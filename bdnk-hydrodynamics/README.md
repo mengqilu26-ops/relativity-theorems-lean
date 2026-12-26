@@ -41,22 +41,26 @@ propagate inside the light cone needs the missing part of (b).
 - `bdnk_nonvacuous` gives an explicit fluid satisfying everything at once
   (`P = ε/3`, `η = 1`, `ζ = 0`, `τ_ε = τ_Q = 8`, `τ_P = 2`, `β_ε = 8/3`, at `ε = 3/4`).
 
-## Strong shocks have no smooth profile (`BDNK/Shock/`)
+## Shock profiles in the sharply causal fluid (`BDNK/Shock/`)
 
 This part is not on the source page. It concerns the conformal fluid `P = ε/3`, `η = η₀ ε^{3/4}`, `ζ = 0` in the sharply causal case: the
-fastest signal has exactly the speed of light. One parameter `e = 4η/(3μ)` in `(0,1)` remains.
+fastest signal has exactly the speed of light. One parameter `e = 4η/(3μ)` in `(0,1]` remains.
 
-**Theorem** (`BDNK.Shock.no_profile_of_strong_shock`). For every `e ∈ (0,1)` there is `V`, not depending on `η₀`, such that no standing shock with
+**Theorem 1** (`BDNK.Shock.no_profile_of_strong_shock`). For every `e ∈ (0,1)` there is `V`, not depending on `η₀`, such that no standing shock with
 upstream velocity `v₋ > V` (spatial part of the four-velocity) has a C¹ profile.
+
+**Theorem 2** (`BDNK.Shock.exists_smooth_profile`, `BDNK.Shock.profile_unique`, in `Shock/E1/`). For `e = 1` every standing shock has a C^∞ profile, and any two
+C¹ profiles of the same shock are translates of each other.
 
 - A profile is a pair of C¹ functions `ε > 0`, `v` of `x¹` for which `T¹¹` and `T⁰¹`, computed from `Fields.stress`, are constant, and which tends to the
   two states of the shock.
-- `no_stationary_solution_of_strong_shock` says the same for C² solutions of `∇_m T^{mn} = 0`.
-- `shock_exists`: for every `v₋ > 1/√2` there is a shock, so the theorem is not vacuous.
+- `no_stationary_solution_of_strong_shock` says the same as Theorem 1 for C² solutions of `∇_m T^{mn} = 0`. `exists_stationary_solution`: for `e = 1` the
+  smooth profile solves these equations.
+- `shock_exists`: for every `v₋ > 1/√2` there is a shock, so the theorems are not vacuous.
 - `sharpFluid_causal`, `sharpFluid_quad`: the fluid is causal, and the squared sound speeds are `1` and `(1-e)/9`.
-- Not covered: the end point `e = 1`, an explicit `V`, and profiles that are not C¹.
+- Not covered: an explicit `V`, profiles that are not C¹, and stability in time.
 
-The proof on paper, with the earlier work and how it relates to it, is in [`SHOCKS.md`](SHOCKS.md). The breakdown was seen numerically in V. Pellhammer's
+The proofs on paper, with the earlier work and how it relates to it, is in [`SHOCKS.md`](SHOCKS.md). The breakdown was seen numerically in V. Pellhammer's
 thesis (Konstanz 2024). We are not aware of an earlier proof, but some related work could not be checked. No expert has reviewed this.
 
 ## Two remarks on the sources
@@ -75,7 +79,7 @@ thesis (Konstanz 2024). We are not aware of an earlier proof, but some related w
 
 `Defs` definitions · `Rest` symbol in the rest frame · `Jet` principal symbols from the operators ·
 `Frame` orthonormal frames · `Causality` (a) · `Strong`, `WellPosed` (b) · `Linearize`, `Stability` (c) ·
-`Main` final statements · `Shock/` strong shocks · `Axioms` audit.
+`Main` final statements · `Shock/` strong shocks, `Shock/E1/` the case `e = 1` · `Axioms` audit.
 
 ## Building
 

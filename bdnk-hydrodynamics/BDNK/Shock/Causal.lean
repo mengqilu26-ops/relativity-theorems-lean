@@ -8,7 +8,7 @@ namespace BDNK.Shock
 open BDNK
 
 /-- The coefficients at energy density `E`, with `H = η(E)`. -/
-private lemma sharp_quads {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) (hE : 0 < E) :
+private lemma sharp_quads {e η₀ E : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) (hE : 0 < E) :
     ∃ H > 0, ((sharpFluid e η₀).coef E).η = H ∧
       ((sharpFluid e η₀).coef E).ρ = 4 * E / 3 ∧
       ((sharpFluid e η₀).coef E).τε = 3 * H / (e * E) ∧
@@ -24,14 +24,14 @@ private lemma sharp_quads {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 
   generalize η₀ * E ^ (3 / 4 : ℝ) = H <;>
   field_simp <;> ring
 
-theorem sharpFluid_basic {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) (hE : 0 < E) :
+theorem sharpFluid_basic {e η₀ E : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) (hE : 0 < E) :
     ((sharpFluid e η₀).coef E).Basic := by
   obtain ⟨H, hH, h1, h2, h3, h4, -⟩ := sharp_quads he he1 hη hE
   have h5 : 0 < 4 - e := by linarith
   exact ⟨by rw [h2]; positivity, by rw [h3]; positivity, by rw [h4]; positivity,
     by rw [h1]; positivity⟩
 
-theorem sharpFluid_causalIneq {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) (hE : 0 < E) :
+theorem sharpFluid_causalIneq {e η₀ E : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) (hE : 0 < E) :
     ((sharpFluid e η₀).coef E).CausalIneq := by
   obtain ⟨H, hH, h1, h2, -, h4, hA, hB, hD⟩ := sharp_quads he he1 hη hE
   have h5 : 0 < 4 - e := by linarith
@@ -50,7 +50,7 @@ theorem sharpFluid_causalIneq {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη 
 
 /-- The sound-channel polynomial `A X² - B X + D`, whose roots are the squared characteristic speeds,
 is a positive multiple of `(X - 1) (X - (1-e)/9)`. -/
-theorem sharpFluid_quad {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) (hE : 0 < E) :
+theorem sharpFluid_quad {e η₀ E : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) (hE : 0 < E) :
     0 < ((sharpFluid e η₀).coef E).quadA ∧ ∀ X : ℝ,
       ((sharpFluid e η₀).coef E).quadA * X ^ 2 - ((sharpFluid e η₀).coef E).quadB * X
         + ((sharpFluid e η₀).coef E).quadD
@@ -61,7 +61,7 @@ theorem sharpFluid_quad {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < 
   rw [hA, hB, hD]; ring
 
 /-- The shear-channel squared speed `η / (ρ τ_Q)` is `(4-e)/12 < 1`. -/
-theorem sharpFluid_shear {e η₀ E : ℝ} (he : 0 < e) (he1 : e < 1) (hη : 0 < η₀) (hE : 0 < E) :
+theorem sharpFluid_shear {e η₀ E : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hη : 0 < η₀) (hE : 0 < E) :
     ((sharpFluid e η₀).coef E).η / (((sharpFluid e η₀).coef E).ρ * ((sharpFluid e η₀).coef E).τQ)
       = (4 - e) / 12 := by
   obtain ⟨H, hH, h1, h2, -, h4, -⟩ := sharp_quads he he1 hη hE

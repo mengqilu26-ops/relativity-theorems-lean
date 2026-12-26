@@ -69,11 +69,11 @@ theorem planar_gradUp {ε v : ℝ → ℝ} (p : Pt) {A : ℝ} (hε : HasDerivAt 
   have h : ∀ a, pd a (planar ε v).ε p = if a = 1 then A else 0 := fun a => pd_planar a p hε
   simp [h]
 
-private theorem planar_uLow {ε v : ℝ → ℝ} (p : Pt) (a : Fin 4) :
+theorem planar_uLow {ε v : ℝ → ℝ} (p : Pt) (a : Fin 4) :
     (planar ε v).uLow a p = (![-√(1 + v (p 1) ^ 2), v (p 1), 0, 0] : Fin 4 → ℝ) a := by
   fin_cases a <;> simp [Fields.uLow, planar, mink, Matrix.diagonal]
 
-private theorem planar_covULow {ε v : ℝ → ℝ} (p : Pt) {D : ℝ} (hv : HasDerivAt v D (p 1))
+theorem planar_covULow {ε v : ℝ → ℝ} (p : Pt) {D : ℝ} (hv : HasDerivAt v D (p 1))
     (a b : Fin 4) : (planar ε v).covULow a b p =
       if a = 1 then (![-(v (p 1) * D / √(1 + v (p 1) ^ 2)), D, 0, 0] : Fin 4 → ℝ) b else 0 := by
   simp only [Fields.covULow, planar_covU p hv]
@@ -112,7 +112,7 @@ theorem planar_shear_zero_one {ε v : ℝ → ℝ} (p : Pt) {D : ℝ} (hv : HasD
 
 /-- `T¹¹` of the full BDNK stress tensor on planar fields, with the sign of the viscous part that
 `Fields.stress` gives: `T = F + η₀ ε^{3/4} B ψ'`. -/
-theorem planar_stress_one_one {e η₀ : ℝ} (he : 0 < e) (he1 : e < 1) {ε v : ℝ → ℝ} (p : Pt)
+theorem planar_stress_one_one {e η₀ : ℝ} (he : 0 < e) (he1 : e ≤ 1) {ε v : ℝ → ℝ} (p : Pt)
     (hε : 0 < ε (p 1)) (dε : DifferentiableAt ℝ ε (p 1)) (dv : DifferentiableAt ℝ v (p 1)) :
     (planar ε v).stress (sharpFluid e η₀) 1 1 p =
       ε (p 1) * (4 * v (p 1) ^ 2 + 1) / 3 + η₀ * ε (p 1) ^ (3 / 4 : ℝ) *
@@ -140,7 +140,7 @@ theorem planar_stress_one_one {e η₀ : ℝ} (he : 0 < e) (he1 : e < 1) {ε v :
 
 /-- `T⁰¹` of the full BDNK stress tensor on planar fields, with the sign of the viscous part that
 `Fields.stress` gives: `T = F + η₀ ε^{3/4} B ψ'`. -/
-theorem planar_stress_zero_one {e η₀ : ℝ} (he : 0 < e) (he1 : e < 1) {ε v : ℝ → ℝ} (p : Pt)
+theorem planar_stress_zero_one {e η₀ : ℝ} (he : 0 < e) (he1 : e ≤ 1) {ε v : ℝ → ℝ} (p : Pt)
     (hε : 0 < ε (p 1)) (dε : DifferentiableAt ℝ ε (p 1)) (dv : DifferentiableAt ℝ v (p 1)) :
     (planar ε v).stress (sharpFluid e η₀) 0 1 p =
       4 / 3 * ε (p 1) * v (p 1) * √(1 + v (p 1) ^ 2) + η₀ * ε (p 1) ^ (3 / 4 : ℝ) *

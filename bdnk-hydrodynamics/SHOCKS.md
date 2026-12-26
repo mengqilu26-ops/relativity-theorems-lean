@@ -1,7 +1,8 @@
 # Strong shocks have no smooth profile in sharply causal conformal BDNK fluids
 
 Paper proof, 26 December 2026, by Claude, an AI model. The theorem is proved in Lean in `BDNK/Shock/`
-(`BDNK.Shock.no_profile_of_strong_shock`). It has not been peer reviewed. We are not aware of an earlier proof; a literature search found none,
+(`BDNK.Shock.no_profile_of_strong_shock`). Section 8 treats the end point `e = 1`, where every shock has a smooth profile; this is proved in Lean in
+`BDNK/Shock/E1/`. Nothing here has been peer reviewed. We are not aware of an earlier proof of either result; a literature search found none,
 but some related work could not be opened (Physica D 133829 and 133856, and a paper by Freistühler and Pellhammer announced as in preparation).
 
 The Lean proof follows the same steps with two simplifications. On `Γ = 0` the sign of `Φ` comes from an identity, so section 3 needs no limit at
@@ -19,7 +20,7 @@ viscosity `θ³` (constants scaled to one), unit velocity `u`, and stress tensor
 Here `Δ^{ab} = g^{ab} + u^a u^b` and `σ^{ab} = ½Δ^{ac}Δ^{bd}(∂_c u_d + ∂_d u_c - ⅔Δ_{cd} ∂·u)`. This is the conformal BDNK fluid in the
 *sharply causal* case: in the rest frame the squared characteristic speeds are `1` and `(1-e)/9` (sound) and `(4-e)/12 < 1` (shear).
 In the notation of Freistühler (arXiv:2103.16661), with `η = 1`, `μ = χ/3` and `ν = λ`; sharp causality is condition (1.13) there. The
-parameter `e = 4η/(3μ)` is that of Pellhammer's thesis, (7.28). The excluded end point `e = 1` is `μ = 4η/3`, `ν = 4η`.
+parameter `e = 4η/(3μ)` is that of Pellhammer's thesis, (7.28). The end point `e = 1`, excluded here, is `μ = 4η/3`, `ν = 4η`; see section 8.
 
 A *standing shock* is a pair of distinct constant states `(θ₋, v₋)`, `(θ₊, v₊)`, with `u = (√(1+v²), v, 0, 0)`, `v₋ > v₊ > 0`, having
 equal ideal fluxes `T^{01}`, `T^{11}`; the fluid enters at `x = -∞`. A *C¹ profile* is a pair of C¹ functions `(θ, v)(x)` on ℝ,
@@ -163,8 +164,8 @@ If `x₀ < ∞`, then `v(x₀) = √w_s > 0`, `θ(x₀) > 0`, and `Γ ≤ -m/2` 
 
 ## 7. Remarks
 
-1. `e < 1` is used in three places: `w_s > 0`; the coefficient `1-e` of `Γ` in Step 1; the exponent `(1-e)/3` in Step 2. The case `e = 1` is not
-   decided here.
+1. `e < 1` is used in three places: `w_s > 0`; the coefficient `1-e` of `Γ` in Step 1; the exponent `(1-e)/3` in Step 2. The case `e = 1` is
+   different, see section 8.
 2. Numerics (not part of the proof): breakdown first appears at `log₁₀ w₋ ≈ 2.0, 1.5, 3.1, 4.7, 18.7` for `e = 0.01, 0.1, 0.5, 0.64, 0.9`. The
    threshold grows very fast as `e → 1`. No uniformity in `e` is claimed.
 3. Earlier work. The rest points and the saddle property are in Freistühler (arXiv:2103.16661); `det B` is in Pellhammer (arXiv:2301.11743).
@@ -176,3 +177,43 @@ If `x₀ < ∞`, then `v(x₀) = √w_s > 0`, `θ(x₀) > 0`, and `Γ ≤ -m/2` 
    is that of light or larger. The theorem shows that this extrapolation fails when the two speeds are equal. It does not conflict with their data: for their
    frame B (`e = 0.64`) breakdown appears numerically only above upstream speed about `0.99999`, beyond their strongest example `0.9999`.
 4. The theorem excludes C¹ profiles only. It says nothing about discontinuous or weak travelling waves.
+
+## 8. The end point `e = 1`
+
+**Theorem.** For `e = 1` every standing shock has a C^∞ profile, and every C¹ profile of it is a translate of this one.
+
+*Equations.* Put `V = v/√(1+v²)`, `s = V²`, `a = ε/T¹¹`, `q = T⁰¹/T¹¹`. For `v > 0` constant fluxes are equivalent to
+
+    V' = κ M,   a' = κ 4VaN/(1-s),   M = -a(3s-1) + 9qV(1+s) - 3(1+5s),   N = a(3s-2) + 3s + 6 - 9qV,
+
+with `κ = T¹¹ √(1-s) / (36 η₀ ε^{3/4} s) > 0`. The downstream and upstream values `p < m` of `V` satisfy `3pm = 1`, `1/3 < p < 1/√3 < m < 1`,
+`q = 4p/(1+3p²) ∈ (1, 2/√3)`. The rest points are `P₊`, `P₋` with `a = 3(1-s)/(1+3s)`.
+
+*Funnel.* Let `W` be the set `p ≤ V ≤ m`, `M ≤ 0`, `a ≤ 3-3qV`, `4Va ≥ (1-s)(V+2)`. An orbit in `W` can leave it only through `V = p`:
+
+- where `M = 0`, `p < V < m`, one has `M' < 0`; and `M < 0` on `3s = 1`;
+- where `a = 3-3qV`, `(a-3+3qV)'` is `κM(3q(1+s)-6V)/(1-s) < 0`;
+- where `4Va = (1-s)(V+2)`, the derivative of the difference is affine in `q`, and positive at `q = 1` and at `q = 4V/(1+3s)`. At `q = 1` this is
+  `-3V⁵+18V⁴+3V³+7V²-9V+2 > 0`.
+
+*The orbit from `P₋`.* Start orbits in `W` at points that tend to `P₋`. Each reaches a fixed line `V = c < 1/√3`, since otherwise it would tend to a rest
+point in between. The closer the start, the longer the orbit takes. So by a nested
+intersection of compact sets there is a point on the line whose whole backward orbit lies in `W`. Along it `V` is
+monotone, so it tends to `P₋` as `x → -∞`. This replaces the unstable manifold theorem.
+
+*After `V = p`.* If the orbit stays in `V > p`, it tends to `P₊`. Otherwise use, for `3s < 1`, `Z = a/((1-s)(1-3s))`, `L = (1-s)(1-3s)²`,
+
+    V' = κL(Z - F(V)),   Z' = -κLG(V)Z,   F = (3(1+5s)-9qV(1+s))/L,   G = 36s(1+3s)(4V/(1+3s)-q)/((1-s)(1-3s)³),
+    E = Z - F(p) ln Z + ∫_p^V G,   E' = -κLG(V)(F(V)-F(p)) ≤ 0,
+
+because `G` and `F(V)-F(p)` both have the sign of `V-p`. At the first point with `V = p` the lower barrier gives `Z > 21/8 > F(1/4)`. As `E` decreases,
+every later downward crossing of `V = p` has at least this value of `Z`, and `Z` increases while `V < p`. So `V' > 0` would hold at `V = 1/4`, and this
+value is never reached. The orbit stays in a compact set, and `E` decreases strictly except on `V = p`. So it tends to `P₊`.
+
+*Uniqueness.* The signs of `M'` show that a C¹ profile starts with `V < m`, `M < 0`; the other side leads away from `p`. It also starts with `a < 3-3qV`: otherwise
+`a/(1-s)` would decrease from its value at `P₋`, and that contradicts `a ≥ 3-3qV`. Near `V = m` two profiles are graphs over `V`. In this region the slope of `a/(1-s)`
+as a function of `V` increases with `a`. So the squared difference of the two graphs does not decrease in `V`, and it tends to `0` as `V → m`. Hence it is `0`, the
+profiles meet, and they are translates by uniqueness for ordinary differential equations.
+
+*Consequence, not in Lean.* Freistühler proved that in the strictly causal case, for `μ, ν > 0`, some shocks have no profile. So `μ = 4η/3`, `ν = 4η` is the only causal choice of
+positive coefficients for which all shocks have C¹ profiles.

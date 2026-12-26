@@ -40,8 +40,9 @@ and the README in each folder says which.
 ## Beyond the roadmap
 
 [`bdnk-hydrodynamics/BDNK/Shock`](bdnk-hydrodynamics/BDNK/Shock/) proves a statement that is not on the roadmap pages: in the conformal BDNK fluid whose fastest
-signal has exactly the speed of light, sufficiently strong shocks have no C¹ profile (`BDNK.Shock.no_profile_of_strong_shock`). The breakdown was known
-from numerics. We are not aware of an earlier proof; see [`SHOCKS.md`](bdnk-hydrodynamics/SHOCKS.md) for what was and was not checked.
+signal has exactly the speed of light, sufficiently strong shocks have no C¹ profile (`BDNK.Shock.no_profile_of_strong_shock`, for the parameter `e ∈ (0,1)`). The breakdown was known
+from numerics. At the end point `e = 1` every shock has a smooth profile, unique up to translation (`BDNK.Shock.exists_smooth_profile`,
+`BDNK.Shock.profile_unique`). We are not aware of an earlier proof of either; see [`SHOCKS.md`](bdnk-hydrodynamics/SHOCKS.md) for what was and was not checked.
 
 ## How far to trust this
 

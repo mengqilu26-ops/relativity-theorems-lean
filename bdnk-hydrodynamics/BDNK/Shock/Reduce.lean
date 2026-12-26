@@ -33,7 +33,7 @@ private lemma det_poly (e w : ℝ) :
   unfold S5 P1 S3 P0; ring
 
 /-- The two flux equations solved for the derivatives `L = ε'/(4ε)`, `d = v'`. -/
-private lemma solve_flux {e N v S L d r1 r2 : ℝ} (he : 0 < e) (he1 : e < 1) (hS : 0 < S)
+theorem solve_flux {e N v S L d r1 r2 : ℝ} (he : 0 < e) (he1 : e ≤ 1) (hS : 0 < S)
     (hS2 : S ^ 2 = 1 + v ^ 2)
     (h1 : N * (4 * v * S5 e (v ^ 2) / (e * (4 - e)) * L
       + 4 * P0 e (v ^ 2) / (3 * (e * (4 - e))) * d) = r1)
@@ -78,7 +78,7 @@ private lemma Gam_eq {e q a v S : ℝ} (hS2 : S ^ 2 = 1 + v ^ 2) (hh' : hh (v ^ 
   unfold S5 S3
   linear_combination (-(4 / 3 * a * v ^ 2 * (2 * (e + 8) * v ^ 2 + 5 * e + 4))) * hS2
 
-private lemma shock_flux {e η₀ εm vm εp vp : ℝ} (he : 0 < e) (he1 : e < 1)
+theorem shock_flux {e η₀ εm vm εp vp : ℝ} (he : 0 < e) (he1 : e ≤ 1)
     (hs : IsShock (sharpFluid e η₀) εm vm εp vp) :
     εm * (4 * vm ^ 2 + 1) / 3 = εp * (4 * vp ^ 2 + 1) / 3 ∧
     4 / 3 * εm * vm * √(1 + vm ^ 2) = 4 / 3 * εp * vp * √(1 + vp ^ 2) := by
@@ -95,7 +95,7 @@ private lemma shock_flux {e η₀ εm vm εp vp : ℝ} (he : 0 < e) (he1 : e < 1
 theorem IsShock.reduce {e η₀ εm vm εp vp : ℝ} (he : 0 < e) (he1 : e < 1)
     (hs : IsShock (sharpFluid e η₀) εm vm εp vp) (hv : 1 / 2 < vm ^ 2) :
     vp ^ 2 < 1 / 2 ∧ qOf (vp ^ 2) = qOf (vm ^ 2) := by
-  obtain ⟨h1, h2⟩ := shock_flux he he1 hs
+  obtain ⟨h1, h2⟩ := shock_flux he he1.le hs
   have hp := hs.vp_pos
   have hm : 0 < vm := hp.trans hs.vp_lt
   have hεp := hs.εp_pos
@@ -112,7 +112,7 @@ theorem IsShock.reduce {e η₀ εm vm εp vp : ℝ} (he : 0 < e) (he1 : e < 1)
   exact absurd hq (qOf_strictAntiOn (Set.mem_Ici.2 (not_lt.1 hcon)) (Set.mem_Ici.2 hv.le) hlt).ne'
 
 /-- The flux equations of a profile. -/
-private lemma profile_eqs {e η₀ εm vm εp vp : ℝ} {ε v : ℝ → ℝ} (he : 0 < e) (he1 : e < 1)
+theorem profile_eqs {e η₀ εm vm εp vp : ℝ} {ε v : ℝ → ℝ} (he : 0 < e) (he1 : e ≤ 1)
     (hp : IsProfile (sharpFluid e η₀) εm vm εp vp ε v) : ∃ k1 k2 : ℝ, ∀ x,
     12 * (η₀ * ε x ^ (3 / 4 : ℝ)) * ((e + 8) * v x ^ 2 - (1 - e)) * (deriv ε x / (4 * ε x))
       = v x * P1 e (v x ^ 2) * (k1 - ε x * (4 * v x ^ 2 + 1) / 3)
@@ -138,7 +138,7 @@ private lemma ws_iff {e w : ℝ} (he : 0 < e) :
   unfold ws; field_simp; ring
 
 /-- The flux constants are the ideal fluxes of the upstream state. -/
-private lemma flux_const {e η₀ εm vm k1 k2 : ℝ} {ε v : ℝ → ℝ} (he : 0 < e) (he1 : e < 1)
+theorem flux_const {e η₀ εm vm k1 k2 : ℝ} {ε v : ℝ → ℝ} (he : 0 < e) (he1 : e ≤ 1)
     (hη : 0 < η₀) (hεm : 0 < εm) (hv : 1 / 2 < vm ^ 2)
     (dε : Differentiable ℝ ε) (dv : Differentiable ℝ v) (hpos : ∀ x, 0 < ε x)
     (hε : Tendsto ε atBot (𝓝 εm)) (hvb : Tendsto v atBot (𝓝 vm))
@@ -231,13 +231,13 @@ theorem IsProfile.reduce {e η₀ εm vm εp vp : ℝ} {ε v : ℝ → ℝ} (he 
   have hεm := hs.εm_pos
   have hεp := hs.εp_pos
   have hvm : 0 < vm := hs.vp_pos.trans hs.vp_lt
-  obtain ⟨k1, k2, h⟩ := profile_eqs he he1 hp
-  obtain ⟨hk1, hk2⟩ := flux_const he he1 hη hεm hv dε dv hp.ε_pos hp.ε_bot hp.v_bot h
+  obtain ⟨k1, k2, h⟩ := profile_eqs he he1.le hp
+  obtain ⟨hk1, hk2⟩ := flux_const he he1.le hη hεm hv dε dv hp.ε_pos hp.ε_bot hp.v_bot h
   have hws : 0 < ws e := ws_pos he he1
   have hK : 0 < εm * (4 * vm ^ 2 + 1) / 3 := by positivity
   have hq : k2 = εm * (4 * vm ^ 2 + 1) / 3 * qOf (vm ^ 2) := by
     rw [hk2]; unfold qOf; rw [hh_sq_eq hvm.le]; field_simp
-  have hKp := (shock_flux he he1 hs).1
+  have hKp := (shock_flux he he1.le hs).1
   rw [← hk1] at hK hq hKp ⊢
   -- the solved equations in the reduced variables
   have key : ∀ x, 0 < v x →

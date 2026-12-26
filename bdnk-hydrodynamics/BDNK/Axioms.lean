@@ -1,5 +1,6 @@
 import BDNK.Main
 import BDNK.Shock.Consequences
+import BDNK.Shock.E1.Consequences
 
 /-! Axiom audit: each line must list only `propext`, `Classical.choice`, `Quot.sound`. -/
 
@@ -21,3 +22,6 @@ import BDNK.Shock.Consequences
 #print axioms BDNK.Shock.shock_exists
 #print axioms BDNK.Shock.sharpFluid_causal
 #print axioms BDNK.Shock.sharpFluid_quad
+#print axioms BDNK.Shock.exists_smooth_profile
+#print axioms BDNK.Shock.profile_unique
+#print axioms BDNK.Shock.exists_stationary_solution
