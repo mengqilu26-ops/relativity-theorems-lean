@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=2.3cm,vmargin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,titlesec,enumitem}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\setlength\parindent{0pt}\setlength\parskip{6pt}\pagestyle{plain}\emergencystretch=2em
+\titleformat{\section}{\large\bfseries}{}{0pt}{}\titlespacing*{\section}{0pt}{11pt}{2pt}
+\setlist{itemsep=2pt,topsep=2pt,leftmargin=1.4em}
+\begin{document}
+{\LARGE\bfseries Are shock waves smooth inside?}\\[4pt]
+{\large A short summary for Mengqi of the new results in the Lean repository}\\[3pt]
+{\small 26 December 2026}
+
+\section{The short version}
+We looked at shock waves in a fluid that moves close to the speed of light. We asked whether friction in the fluid turns the sudden jump of a shock into a smooth change. For one family of fluids, the answer depends on a single number $e$, which is greater than 0 and at most 1:
+\begin{itemize}
+\item \textbf{If $e$ is less than 1:} shocks that are strong enough have no smooth shape.
+\item \textbf{If $e$ is exactly 1:} every shock has a smooth shape, and only one.
+\end{itemize}
+Both results are proved, and Lean has checked both proofs.
+
+\section{The question}
+A shock wave is a thin layer where a fluid suddenly slows down and gets denser and hotter. A sonic boom is an everyday example. If we ignore friction, the layer has no thickness at all: the fluid jumps from one state to another.
+
+Real fluids have friction, called \emph{viscosity}. We expect it to spread the jump out, so that the speed falls quickly but smoothly. That smooth curve is called the \emph{shock profile}. The question is whether the equations really have such a curve.
+
+\section{The equations}
+We used the BDNK equations, which are already in your repository (folder \texttt{bdnk-hydrodynamics}). They describe a fluid with friction and also obey relativity: no signal travels faster than light. Older equations for relativistic fluids with friction broke that rule.
+
+We studied a simple fluid whose pressure is one third of its energy density, like a gas of light. We also asked that the fastest signal in it moves at \emph{exactly} the speed of light. After that choice, only the number $e$ is left. It compares the ordinary friction with another coefficient in the equations.
+
+\section{What we found}
+\textbf{Result 1: $e$ less than 1.} For each such $e$ there is a certain speed below the speed of light. If the fluid enters the shock faster than this, no smooth profile exists.
+
+\emph{Why?} Think of a car that must slow down and stop at a line. The fluid enters fast and has to settle at a lower speed. In a strong shock it slows too much, passes the speed where it should settle, and reaches a speed where the equations break down. No smooth solution can get past that point.
+
+\textbf{Result 2: $e$ equal to 1.} Now the speed where the equations break down is zero. The fluid may still slow down too much, but it never gets below a quarter of the speed of light. If that happens, it speeds up again and settles at the right speed. So every shock has a smooth profile. There is only one, apart from sliding the whole picture left or right.
+
+\begin{center}
+\includegraphics{fig.pdf}\\[2pt]
+\begin{minipage}{14.6cm}\small Two smooth shocks for $e=1$, computed numerically. The fluid enters fast on the left and leaves slowly on the right. In the stronger shock the speed first drops slightly too low and then recovers. The picture is only an illustration; the proof does not use it.\end{minipage}
+\end{center}
+
+\section{What was known, and what is new}
+\begin{itemize}
+\item H. Freistühler proved that, if all signals are \emph{slower} than light, some shocks have no smooth profile. The case of signals at exactly the speed of light was left open.
+\item V. Pellhammer saw the breakdown for $e$ less than 1 in computer calculations, but did not prove it.
+\item We found no earlier proof of either of our results. We could not open two related papers, so we cannot be completely sure.
+\end{itemize}
+Together with Freistühler's theorem, our results say that $e=1$ is the \emph{only} choice, among those that respect the speed of light and have positive coefficients, for which every shock is smooth. This last step is not in Lean, because Freistühler's theorem is not.
+
+\section{What Lean checked}
+Lean is a program that checks every step of a proof. It accepted both proofs with no gaps, using only Lean's standard axioms. The proofs start from the general BDNK stress tensor that was already in your repository.
+
+Lean cannot tell us whether we wrote down the \emph{right} statement. A person still has to read the definitions and agree that they mean what we say here.
+
+\section{What we do not claim}
+\begin{itemize}
+\item \textbf{That nature works this way.} These are results about the equations. In very strong shocks the equations themselves may no longer describe a real fluid well.
+\item \textbf{That the smooth shocks are stable.} We do not know whether they survive a small disturbance.
+\item \textbf{A number for the speed} in Result 1. We proved that such a speed exists, but not its value.
+\item \textbf{Expert approval.} The proofs and this summary were written by Claude, an AI model. No expert has checked them yet.
+\end{itemize}
+
+\section{Where to find it}
+\begin{itemize}
+\item Result 1 is in your repository, in \texttt{bdnk-hydrodynamics/BDNK/Shock}. The theorem is called \texttt{no\_profile\_of\_strong\_shock}.
+\item Result 2 is there too, in the subfolder \texttt{E1}. The theorems are \texttt{exists\_smooth\_profile} and \texttt{profile\_unique}.
+\end{itemize}
+\end{document}

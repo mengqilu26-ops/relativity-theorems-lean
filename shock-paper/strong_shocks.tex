@@ -1,0 +1,714 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem*{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ws}{w_{\mathrm s}}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{2080}{\ensuremath{{}_0}}
+\DeclareUnicodeCharacter{2081}{\ensuremath{{}_1}}
+\DeclareUnicodeCharacter{2082}{\ensuremath{{}_2}}
+\DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\title{\vspace{-1.8cm}Smooth shock profiles\\ in the sharply causal conformal BDNK fluid}
+\author{Robson Christie\textsuperscript{1} and a few GPUs\textsuperscript{2}\\[4pt] {\small\textsuperscript{1}Pusan National University\qquad\textsuperscript{2}A data center}}
+\setcounter{tocdepth}{0}
+\date{Preprint, 26 December 2026}
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+The Bemfica--Disconzi--Noronha--Kovtun (BDNK) equations describe a relativistic viscous fluid by a causal theory of first order in gradients. We ask whether a shock wave of the ideal conformal fluid has a smooth viscous profile in this theory. Freistühler proved that some shocks have none when all signals of the viscous equations are slower than light. He left open the \emph{sharply causal} case, in which the fastest signal has exactly the speed of light. This case is a family with one parameter $e\in(0,1]$. We prove that for every $e\in(0,1)$ all sufficiently strong shocks have no $C^1$ profile. Pellhammer had seen this breakdown numerically. The proof reduces the profile equations to a planar system and follows a profile from the upstream state. If the shock is strong, the profile is driven to the line on which the equations are singular, and to a point of it that no $C^1$ solution can reach. For the end point $e=1$ we prove the opposite: every shock has a smooth profile, unique up to translation. With Freistühler's result this singles out one choice of the coefficients. It is the only causal choice of positive coefficients, relative to the shear viscosity, for which all shocks have $C^1$ profiles. Both theorems have been proved in Lean~4, starting from the full stress tensor. The proofs and the Lean code were found and written by Claude, an AI model, and no expert has reviewed them.
+\end{abstract}
+
+\section{The question and the result}\label{sec:intro}
+A shock wave of an ideal fluid is a jump between two constant states with equal fluxes of energy and momentum. Viscosity is expected to smooth the jump. In the rest frame of the shock one then looks for a stationary solution of the viscous equations which depends on one coordinate $x$ and tends to the two states as $x\to\pm\infty$. Such a solution is called a \emph{profile} of the shock. If a theory has no profile for some shock, it does not describe the inside of that shock by a smooth stationary flow.
+
+We study this question for the conformal fluid in Minkowski space of dimension $1+3$, with the equations of Bemfica, Disconzi and Noronha~\cite{BDN18}. They belong to a class of causal first-order theories now called BDNK, after these authors and Kovtun~\cite{Kovtun,HK,BDN22}. The stress tensor contains the shear viscosity and further coefficients, which fix the speeds of the signals. The equations are \emph{sharply causal}, in the terminology of Freistühler~\cite{F21}, if the fastest signal has exactly the speed of light. After the choice of a unit of length, the sharply causal conformal fluids form a family with one parameter $e\in(0,1]$, defined in Section~\ref{sec:setup}.
+
+\begin{theorem}\label{thm:main}
+For every $e\in(0,1)$ there is a number $v^*(e)$ such that no standing shock whose upstream state has $v_->v^*(e)$ has a $C^1$ profile in the sharply causal conformal BDNK fluid with parameter $e$.
+\end{theorem}
+
+\begin{theorem}\label{thm:e1}
+For $e=1$ every standing shock has a $C^\infty$ profile in the sharply causal conformal BDNK fluid. Every $C^1$ profile of the shock is a translate of it.
+\end{theorem}
+
+\begin{corollary}\label{cor:only}
+Among all causal choices of the coefficients $\chi,\lambda>0$ of the conformal BDNK fluid, relative to the shear viscosity, there is exactly one for which every standing shock has a $C^1$ profile. It is the choice $e=1$, that is $\chi=\lambda=4$. The coefficients are defined in Section~\ref{sec:setup}.
+\end{corollary}
+\begin{proof}
+A causal choice is strictly causal or sharply causal. In the strictly causal case some shocks have no profile, by Theorem~1 of~\cite{F21}. (In the arXiv version of~\cite{F21} the bound on $\nu$ in the causality conditions (1.7) and~(1.12), and again at the end of the appendix, is printed with the wrong direction. The polynomial for the speeds in the appendix shows that causality requires $\frac1\nu\le\frac13-\frac1{9\mu}$, with strict inequality in the strictly causal case, in units of the shear viscosity. The proof there uses this direction.) In the sharply causal case $0<e\le1$, and Theorems~\ref{thm:main} and~\ref{thm:e1} apply.
+\end{proof}
+
+Here $v$ is the spatial part of the four-velocity, so $v_-\to\infty$ means that the upstream speed tends to the speed of light. The number $v^*(e)$ does not depend on the size of the viscosity. Shocks exist for all $v_->1/\sqrt2$ (Section~\ref{sec:shocks}), so Theorem~\ref{thm:main} is not empty.
+
+The reason for Theorem~\ref{thm:main} can be stated in a few words. The profile equations are two ordinary differential equations of first order for the energy density $\ve$ and the velocity $v$. The matrix in front of the derivatives is singular at one positive value of $v$, which lies below the downstream velocity. A profile must leave the upstream state with decreasing $v$. If the shock is strong, the energy density, measured in units of the momentum flux, is very small when $v$ has come down to a fixed value, and it stays small from there on. At the downstream state it is not small: there the ratio is between $1$ and $2$. So the flow passes the downstream velocity without coming to rest. It continues to the singular velocity, and there the equations cannot be satisfied.
+
+For $e=1$ the singular value of $v$ is $0$. There the slower sound speed vanishes too. This leaves room for the flow to turn round: it may pass the downstream velocity, and does so if the shock is strong, but it never comes down to a quarter of the speed of light, and it settles at the downstream state. The proof uses a lower bound for the energy density and a Lyapunov function (Section~\ref{sec:e1}).
+
+The theorems are statements about the equations. Pandya and Pretorius already remark that, for upstream speeds close enough to that of light, the gradients are so large that a first-order theory should not be trusted~\cite{PP}. This probably includes the shocks of Theorem~\ref{thm:main}. Corollary~\ref{cor:only} does not say that $e=1$ is the best choice for physics. It says only that no shock is without a smooth profile there.
+
+\section{Earlier work}\label{sec:earlier}
+\emph{Freistühler}~\cite{F21} studied the same equations. He proved that every shock of sufficiently small amplitude has a profile, for all positive values of the coefficients. In the strictly causal case, where all signals are slower than light, he proved that there are always other shocks without a profile. The reason is that the upstream state of a very strong shock is then an attractor, so no orbit can leave it. In the sharply causal case the upstream state is a saddle for every shock, and this obstruction is absent. He left this case open. His abstract says that his result does not preclude that all shocks have profiles there, and he suggests that one might prefer the sharply causal choice for this reason. By Theorems~\ref{thm:main} and~\ref{thm:e1} this holds for $e=1$ and for no other sharply causal choice. We use his description of the shocks. The parameter $e$, the rest points, the saddle property and the reduction to a planar system are not new.
+
+\emph{Pellhammer}~\cite{P23} studied the sharply causal case and gave the determinant~\eqref{det} below, up to normalisation. He proved that for every choice of the parameter there is a range of shocks whose profiles are oscillatory, if they exist. His thesis~\cite{Pthesis} contains two results that matter here. Its Proposition~7.4.5 says that a \emph{fixed} shock has a profile if $e$ is smaller than a bound that depends on the shock. And its outlook reports numerical computations in which, for $e=2/15$, the orbit from the upstream state collides with the singular line $\det B=0$ once the shock is strong enough. It also shows a numerical curve for the critical strength as a function of $e$, and leaves the analysis of this breakup to future work. So the phenomenon that we prove was first seen by Pellhammer.
+
+The proposition does not contradict Theorem~\ref{thm:main}, in which $e$ is fixed first and the shock is chosen afterwards. The two together imply that $v^*(e)\to\infty$ as $e\to0$.
+
+\emph{Pandya and Pretorius}~\cite{PP} solved the conformal equations numerically. For their frame~B, which is sharply causal and has $e=0.64$, they gave evidence that arbitrarily strong shocks are smoothly resolved. They also noted that the result of~\cite{F21} does not prove that all shocks are smooth in this case. Theorem~\ref{thm:main} shows that, for this frame, the extrapolation to all strengths fails. It does not conflict with their data. The strongest profile they show has upstream speed $0.9999$, and in our numerical computation the breakdown for $e=0.64$ begins only near the speed $0.99999$ (Section~\ref{sec:numerics}). Their abstract also speaks of maximal speeds larger than that of light; we say nothing about that case. The expectation that well-chosen, and in particular sharply causal, coefficients allow arbitrarily strong shocks is repeated in later numerical work~\cite{PMP,BF}.
+
+\emph{Other theories.} Freistühler and Temple proved for a different causal formulation that shocks of arbitrary strength have smooth monotone profiles~\cite{FT23}. For a conformal Israel--Stewart theory, which is of second order, de Oliveira and Denicol derived a criterion for the breakdown of smooth stationary shocks~\cite{OD}. There, too, the equations become singular at a point inside the shock.
+
+\emph{Novelty.} We are not aware of an earlier proof of Theorem~\ref{thm:main} or of Theorem~\ref{thm:e1}. We searched the literature in December 2026 and found none. This search has gaps. We could not open two papers by Pellhammer in Physica~D~\cite{PD1,PD2}. His thesis says that the results of its Chapter~8 and of two sections of Chapter~7 were published in~\cite{P23,PD1,PD2}. We have read only the parts of the thesis that are cited here. They were written after these papers, and they describe the breakdown as a numerical observation that remains to be analysed. A paper by Freistühler and Pellhammer on the existence and bifurcation of shock profiles was announced in~\cite{F21} as in preparation; we have not seen it.
+
+\section{The fluid, shocks and profiles}\label{sec:setup}
+\subsection{The stress tensor}
+The metric is $g=\operatorname{diag}(-1,1,1,1)$. The unknowns are the energy density $\ve>0$ and the four-velocity $u^a$ with $u_au^a=-1$. The pressure is $\ve/3$ and the shear viscosity is $\eta(\ve)=\eta_0\,\ve^{3/4}$ with a constant $\eta_0>0$; the bulk viscosity is zero. With $\Delta^{ab}=g^{ab}+u^au^b$ the stress tensor is
+\begin{equation}\label{stress}
+T^{ab}=(\ve+\A)\,u^au^b+\tfrac13(\ve+\A)\,\Delta^{ab}-2\eta\,\sigma^{ab}+u^a\Q^b+u^b\Q^a,
+\end{equation}
+\begin{equation*}
+\sigma^{ab}=\tfrac12\,\Delta^{ac}\Delta^{bd}\bigl(\partial_cu_d+\partial_du_c-\tfrac23\Delta_{cd}\,\partial_mu^m\bigr),
+\end{equation*}
+\begin{equation}\label{AQ}
+\A=\chi\,\eta\,\bigl(\tfrac34\,u^m\partial_m\ln\ve+\partial_mu^m\bigr),\qquad
+\Q^a=\lambda\,\eta\,\bigl(u^m\partial_mu^a+\tfrac14\Delta^{ab}\partial_b\ln\ve\bigr).
+\end{equation}
+In terms of the temperature $\theta$, with $\ve\propto\theta^4$, the terms with $\ln\ve$ are $3\,u^m\partial_m\ln\theta$ and $\Delta^{ab}\partial_b\ln\theta$. The equations of motion are $\partial_aT^{ab}=0$. The numbers $\chi$ and $\lambda$ are the coefficients that BDNK theory adds to the shear viscosity. We always take $\chi,\lambda>0$, as in~\cite{F21}.
+
+\subsection{Sharp causality}
+In the notation of~\cite{F21} the coefficients are $\mu=\chi/3$ and $\nu=\lambda$ in units of the shear viscosity. In these units the squared characteristic speeds $X$ of the sound modes are, by the appendix of~\cite{F21}, the roots of
+\[
+9\mu\nu X^2-3\mu(4+2\nu)X-\nu\bigl(\tfrac43-\mu\bigr)=0 .
+\]
+One root is $1$ if and only if $\frac1\nu=\frac13-\frac1{9\mu}$. With this relation the fluid is causal for $\mu\ge\frac43$, and it is called sharply causal. We write, as in~\cite{P23,Pthesis},
+\begin{equation}\label{sharp}
+e=\frac4{3\mu},\qquad\text{so that}\qquad \chi=\frac4e,\qquad\lambda=\frac{12}{4-e},\qquad 0<e\le1 .
+\end{equation}
+Then the squared speeds of the sound modes are $1$ and $(1-e)/9$, and that of the shear modes is $(4-e)/12<1$. From now on $0<e<1$, except in Section~\ref{sec:e1}, where $e=1$. The formulas of Sections~\ref{sec:setup} and~\ref{sec:reduction} also hold for $e=1$, with $\ws=0$. From Lemma~\ref{lem:planar} we then use only~\eqref{mult}, at points with $v>0$.
+
+\subsection{Shocks}\label{sec:shocks}
+We consider fields that depend only on $x=x^1$, with
+\[
+u=\bigl(\sqrt{1+v^2},\,v,\,0,\,0\bigr).
+\]
+For constant fields all derivative terms vanish, and
+\begin{equation}\label{ideal}
+T^{11}=\tfrac13\ve(4v^2+1),\qquad T^{01}=\tfrac43\,\ve\,v\sqrt{1+v^2}.
+\end{equation}
+
+\begin{definition}\label{def:shock}
+A \emph{standing shock} is a pair of states $(\ve_-,v_-)$, $(\ve_+,v_+)$ with $\ve_\pm>0$ and $v_->v_+>0$ that have the same fluxes~\eqref{ideal}.
+\end{definition}
+
+The fluid enters from $x=-\infty$ in the state $(\ve_-,v_-)$. By Lorentz invariance it is enough to consider shocks at rest. Put $w=v^2$ and
+\begin{equation}\label{h}
+h=h(w)=\sqrt{w(1+w)},\qquad q(w)=\frac{4h(w)}{4w+1},\qquad \alpha(w)=\frac3{4w+1}.
+\end{equation}
+For a state with $v>0$, $q(w)$ is the ratio $T^{01}/T^{11}$ and $\alpha(w)$ is $\ve/T^{11}$. We have
+\begin{equation}\label{q2}
+q(w)^2=1+\frac{8w-1}{(4w+1)^2},\qquad \frac{\dd}{\dd w}\,q(w)^2=\frac{16(1-2w)}{(4w+1)^3}.
+\end{equation}
+So $q$ increases on $(0,\frac12)$ and decreases to the limit $1$ on $(\frac12,\infty)$. The two states of a shock have the same value of $q$, hence
+\begin{equation}\label{wpm}
+w_+<\tfrac12<w_-,\qquad w_+>\tfrac18 .
+\end{equation}
+The second inequality holds because $q(w_+)=q(w_-)>1$. Conversely, for every $w_->\frac12$ and $\ve_->0$ there is exactly one shock; one checks that its downstream state is
+\begin{equation}\label{down}
+w_+=\frac{w_-+1}{8w_--1},\qquad \ve_+=\tfrac13(8w_--1)\,\ve_- .
+\end{equation}
+The \emph{strength} of the shock can be measured by $v_-$, or by $q(w_-)$, which tends to $1$ as $v_-\to\infty$.
+
+\subsection{Profiles}
+\begin{definition}\label{def:profile}
+A \emph{$C^1$ profile} of a standing shock is a pair of functions $\ve,v\in C^1(\R)$ with $\ve>0$, for which the components $T^{11}$ and $T^{01}$ of the full stress tensor~\eqref{stress} are constant in $x$, and which tends to $(\ve_-,v_-)$ as $x\to-\infty$ and to $(\ve_+,v_+)$ as $x\to+\infty$.
+\end{definition}
+
+If $\ve$ and $v$ are $C^2$, the constancy of $T^{11}$ and $T^{01}$ is the same as the equations of motion, because $T^{21}=T^{31}=0$. The definition does not assume that $v$ is positive, or that a profile stays away from the singular value of $v$ found below. We use the abbreviations
+\begin{gather}
+c=e+8,\qquad n=e(4-e),\qquad D(w)=cw-(1-e),\qquad \ws=\frac{1-e}{8+e},\notag\\
+S_5=2cw+5e+4,\qquad S_3=2cw+3e,\label{SP}\\
+P_0=(e+2)cw+(1-e)(4-e),\qquad P_1=(e+2)cw+e^2+e+16.\notag
+\end{gather}
+Note that $D(\ws)=0$, and that $0<\ws<\frac18$ for $e<1$. For $w>0$ the functions $S_5$, $S_3$, $P_0$ and $P_1$ are positive.
+
+\section{Reduction to a planar system}\label{sec:reduction}
+\begin{lemma}\label{lem:flux}
+For fields that depend only on $x$, with $v$ of any sign,
+\[
+\begin{pmatrix}T^{11}\\T^{01}\end{pmatrix}
+=\begin{pmatrix}\frac13\ve(4w+1)\\[2pt]\frac43\ve v\sqrt{1+w}\end{pmatrix}
++\eta_0\,\ve^{3/4}\,B(v)\begin{pmatrix}\ve'/(4\ve)\\[2pt]v'\end{pmatrix},
+\quad
+B=\begin{pmatrix}\dfrac{4vS_5}{n}&\dfrac{4P_0}{3n}\\[8pt]\dfrac{4\sqrt{1+w}\,S_3}{n}&\dfrac{4vP_1}{3n\sqrt{1+w}}\end{pmatrix}.
+\]
+Moreover
+\begin{equation}\label{det}
+\det B=\frac{16\,D(w)}{n\sqrt{1+w}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $s=\sqrt{1+v^2}$ and $\ell=\ve'/(4\ve)$. The nonzero derivatives of $u$ are $\partial_1u^0=vv'/s$ and $\partial_1u^1=v'$. Hence $\partial_mu^m=v'$, $u^m\partial_mu=v\,(vv'/s,\,v')$ and $u^m\partial_m\ln\ve=4v\ell$. This gives
+\begin{gather*}
+\A=\tfrac4e\,\eta\,(3v\ell+v'),\qquad \sigma^{11}=\tfrac23s^2v',\qquad \sigma^{01}=\tfrac23vs\,v',\\
+\Q^1=\tfrac{12}{4-e}\,\eta\,(vv'+s^2\ell),\qquad \Q^0=\tfrac{12}{4-e}\,\eta\,\bigl(v^2v'/s+sv\,\ell\bigr).
+\end{gather*}
+Insert this into $T^{11}=(\ve+\A)v^2+\frac13(\ve+\A)s^2-2\eta\sigma^{11}+2v\Q^1$ and $T^{01}=\frac43(\ve+\A)sv-2\eta\sigma^{01}+s\Q^1+v\Q^0$ and collect terms. The determinant follows from the polynomial identity $wS_5P_1-(1+w)S_3P_0=3n\,D(w)$.
+\end{proof}
+
+So the profile equations are singular exactly where $v^2=\ws$. By~\eqref{wpm}, $\ws<\frac18<w_+$, so the singular value lies below both end states. At this value the squared speed of the fluid is $\ws/(1+\ws)=(1-e)/9$. So the profile equations are singular where the fluid moves through the shock with the slower of the two sound speeds of Section~\ref{sec:setup}.
+
+\begin{lemma}\label{lem:const}
+Let $(\ve,v)$ be a $C^1$ profile. Then the constant values of $T^{11}$ and $T^{01}$ are the ideal fluxes~\eqref{ideal} of the upstream state, and also those of the downstream state.
+\end{lemma}
+\begin{proof}
+As $x\to-\infty$ the matrix $B(v)$ tends to $B(v_-)$, which is invertible because $w_->\frac12>\ws$. By Lemma~\ref{lem:flux} the vector $(\ve'/(4\ve),v')$ therefore has a limit. As $\ln\ve$ and $v$ converge, this limit is $0$. So the constant fluxes equal the ideal fluxes at $(\ve_-,v_-)$. These are also the ideal fluxes at $(\ve_+,v_+)$ by the definition of a shock.
+\end{proof}
+
+Let $k>0$ be the value of $T^{11}$. Define $a=\ve/k$, $q=q(w_-)=T^{01}/k$, and
+\begin{align}
+\Phi(a,w)&=ea\,w\bigl((e+2)w+e-7\bigr)+wP_1-q\,h\,P_0,\label{Phi}\\
+\Gam(a,w)&=-ea(1+w)(2w-1)+q\,h\,S_5-(1+w)S_3.\label{Gam}
+\end{align}
+
+\begin{lemma}\label{lem:planar}
+Let $(\ve,v)$ be a $C^1$ profile and $w=v^2$. At every $x$ with $v(x)>0$,
+\begin{equation}\label{mult}
+12\,\eta_0\ve^{3/4}\,D(w)\,v\,\frac{\ve'}{4\ve}=k\,\Phi(a,w),\qquad
+4\,\eta_0\ve^{3/4}\,D(w)\,v'=k\,\Gam(a,w).
+\end{equation}
+If $w\ge\ws$ on $(-\infty,x]$, then $v(x)>0$, and
+\begin{itemize}\setlength\itemsep{1pt}
+\item if $w(x)>\ws$,
+\begin{equation}\label{ode}
+a'=2g\,a\,\Phi(a,w),\qquad w'=3g\,w\,\Gam(a,w),\qquad g=\frac{k}{6\,\eta_0\,\ve^{3/4}\,v\,D(w)}>0;
+\end{equation}
+\item if $w(x)=\ws$, then $\Gam(a(x),w(x))=0$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:flux} and~\ref{lem:const}, $\eta_0\ve^{3/4}B\,(\ve'/(4\ve),v')^{T}=k\,(R_1,R_2)^{T}$ with
+\[
+R_1=1-\tfrac13a(4w+1),\qquad R_2=q-\tfrac43\,a\,h .
+\]
+Multiply by the adjugate matrix $\adj B$. For $v>0$ direct computation gives
+\[
+\adj B\begin{pmatrix}R_1\\R_2\end{pmatrix}=\begin{pmatrix}\dfrac{4\,\Phi}{3n\,v\sqrt{1+w}}\\[10pt]\dfrac{4\,\Gam}{n\sqrt{1+w}}\end{pmatrix},
+\]
+and with~\eqref{det} this is~\eqref{mult}. If $w\ge\ws>0$ on $(-\infty,x]$, then $v$ has no zero there, and it is positive near $-\infty$, so it is positive. The equations~\eqref{ode} follow from $a'=a\,\ve'/\ve$ and $w'=2vv'$. If $w(x)=\ws$, then $D=0$, and the second equation in~\eqref{mult} gives $\Gam=0$.
+\end{proof}
+
+The last statement is the obstruction used in the proof. A $C^1$ profile may touch the singular line $w=\ws$, but only at a point where $\Gam=0$. We shall show that a profile of a strong shock would arrive there with $\Gam<0$.
+
+\section{Algebraic facts}\label{sec:algebra}
+In this section $q=q(w_-)$ with $w_->\frac12$. Let
+\[
+U=1-\tfrac13a(4w+1),
+\]
+so $U=0$ means $a=\alpha(w)$.
+
+\begin{lemma}\label{lem:id}
+For all $a$ and all $w>0$,
+\begin{align}
+S_5\,\Phi+P_0\,\Gam&=3e(4-e)\bigl((e+8)w-(1-e)\bigr)\,U,\label{id1}\\
+(4w+1)\,\Gam&=(4w+1)\,h\,S_5\,\bigl(q-q(w)\bigr)+3e(1+w)(2w-1)\,U,\label{id2}\\
+\Phi+\tfrac{e+2}2\,\Gam&=\Psi:=ea\Bigl(\bigl(\tfrac e2-8\bigr)w+\tfrac{e+2}2\Bigr)+\tfrac32e\bigl(c\,(qh-w)-(e+2)\bigr).\label{id3}
+\end{align}
+\end{lemma}
+\begin{proof}
+All three are polynomial identities in $a$, $w$, $q$ and $h$, after the use of $h^2=w(1+w)$ and $(4w+1)\,q(w)=4h$. In~\eqref{id1} the terms with $q$ cancel, and one compares the coefficients of $a$ and of $1$. For~\eqref{id2} one uses $(1+w)\bigl(4wS_5-(4w+1)S_3\bigr)=3e(1+w)(2w-1)$. For~\eqref{id3} one compares the coefficients of $a$, $qh$ and $1$.
+\end{proof}
+
+\begin{lemma}\label{lem:rest}
+At the two states of the shock, $\Phi(\alpha(w_\pm),w_\pm)=\Gam(\alpha(w_\pm),w_\pm)=0$.
+\end{lemma}
+\begin{proof}
+Here $U=0$ and $q=q(w_\pm)$, so $\Gam=0$ by~\eqref{id2}, and then $\Phi=0$ by~\eqref{id1}, as $S_5>0$.
+\end{proof}
+
+\begin{lemma}[Sign of $\Phi$ on $\Gam=0$]\label{lem:sign}
+Let $w>\frac12$ and $\Gam(a,w)=0$. Then $\Phi(a,w)>0$ if $w<w_-$, and $\Phi(a,w)<0$ if $w>w_-$. If $w=w_-$, then $a=\alpha(w_-)$.
+\end{lemma}
+\begin{proof}
+By~\eqref{id2} with $\Gam=0$,
+\[
+3e(1+w)(2w-1)\,U=(4w+1)\,h\,S_5\,\bigl(q(w)-q(w_-)\bigr).
+\]
+All factors other than $U$ and the last bracket are positive, and $q(\cdot)$ is strictly decreasing on $[\frac12,\infty)$. So $U>0$ for $w<w_-$, $U<0$ for $w>w_-$, and $U=0$ for $w=w_-$. By~\eqref{id1} with $\Gam=0$, and because $D(w)>0$, $\Phi$ has the sign of $U$.
+\end{proof}
+
+\section{A profile leaves the upstream state with decreasing velocity}\label{sec:start}
+Let $(\ve,v)$ be a $C^1$ profile of a shock with $w_->\frac12$. We write $\Gam(x)$ for $\Gam(a(x),w(x))$, and similarly for $\Phi$. Equations~\eqref{ode} hold at $x$ as long as $w>\ws$ on $(-\infty,x]$. There, if $\Gam(x)=0$ and $w(x)>\frac12$, then $w'(x)=0$ and
+\[
+\Gam'(x)=\partial_a\Gam\cdot a'(x)=-e(1+w)(2w-1)\cdot 2g\,a\,\Phi .
+\]
+By Lemma~\ref{lem:sign} this means:
+\begin{equation}\label{N}
+\text{at a zero of }\Gam\text{ with }w>\tfrac12:\qquad \Gam'<0\ \text{ if }w<w_-,\qquad \Gam'>0\ \text{ if }w>w_- .
+\end{equation}
+
+A profile might stay at the upstream state up to a finite point. We do not need a uniqueness theorem to exclude this; we start from the last such point.
+
+\begin{proposition}\label{prop:start}
+There are $b\in[-\infty,\infty)$ and a finite $x_{\mathrm h}>b$ such that $w>\ws$ on $(-\infty,x_{\mathrm h}]$ and
+\begin{itemize}\setlength\itemsep{1pt}
+\item $(a,w)\to(\alpha(w_-),w_-)$ as $x\downarrow b$;
+\item on $(b,x_{\mathrm h})$, $\Gam<0$ and $w$ is strictly decreasing from $w_-$ to $\frac12=w(x_{\mathrm h})$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+\emph{Choice of $b$.} Let $E$ be the set of all $x$ with $w>\ws$ on $(-\infty,x]$, $w(x)=w_-$ and $\Gam(x)=0$. It is bounded above because $w\to w_+<\frac12$ at $+\infty$. If $E$ is empty, put $b=-\infty$. Otherwise put $b=\sup E$. By continuity $w(b)=w_-$ and $\Gam(b)=0$, and $w>\ws$ on $(-\infty,b]$. By Lemma~\ref{lem:sign}, $a(b)=\alpha(w_-)$. In both cases $(a,w)\to(\alpha(w_-),w_-)$ as $x\downarrow b$; for $b=-\infty$ this is part of the definition of a profile, since $a(-\infty)=\ve_-/k=\alpha(w_-)$. Also in both cases
+\begin{equation}\label{norest}
+\text{if }x>b,\ w>\ws\text{ on }(-\infty,x]\text{ and }w(x)=w_-,\text{ then }\Gam(x)\ne0 .
+\end{equation}
+Choose $x_0>b$ with $w>\frac12$ on $(b,x_0]$. Then $w>\ws$ on $(-\infty,x_0]$.
+
+\emph{(i) No $y\in(b,x_0]$ has $w(y)<w_-$ and $\Gam(y)\ge0$.} Suppose there is one. If $\Gam(y)=0$, then $\Gam>0$ just to the left of $y$ by~\eqref{N}, and we may move $y$ a little to the left. So let $\Gam(y)>0$. Let $(z,y)$ be the largest interval to the left of $y$ in $(b,y)$ on which $\Gam>0$. There $w$ is increasing, so $w<w(y)<w_-$. If $z>b$, then $\Gam(z)=0$ and $w(z)<w_-$, so $\Gam'(z)<0$ by~\eqref{N}. This is impossible, because $\Gam>0$ just to the right of $z$. If $z=b$, then $w\le w(y)<w_-$ on $(b,y)$, which contradicts $w\to w_-$ as $x\downarrow b$.
+
+\emph{(ii) No $y\in(b,x_0]$ has $w(y)>w_-$ and $\Gam(y)\le0$.} The proof is the same with all signs reversed.
+
+\emph{(iii) No $y\in(b,x_0]$ has $w(y)=w_-$.} Suppose there is one. By~\eqref{norest}, $\Gam(y)\neq0$. If $\Gam(y)>0$, then $w'(y)>0$, so just to the left of $y$ we have $w<w_-$ and $\Gam>0$, against (i). If $\Gam(y)<0$, then just to the left of $y$ we have $w>w_-$ and $\Gam<0$, against (ii).
+
+By (i)--(iii) and continuity there are two cases on $(b,x_0]$: either $w>w_-$ and $\Gam>0$ throughout, or $w<w_-$ and $\Gam<0$ throughout.
+
+\emph{The first case is impossible.} Let $z>x_0$ be the first zero of $\Gam$ after $x_0$, if there is one. On $[x_0,z)$ the function $w$ increases, so $w(z)>w_-$ and the equations hold up to $z$. By~\eqref{N}, $\Gam'(z)>0$. But $\Gam>0$ to the left of $z$ and $\Gam(z)=0$, so $\Gam'(z)\le0$, a contradiction. So $\Gam$ has no zero, $w$ increases on $[x_0,\infty)$, and it cannot tend to $w_+<w_-$.
+
+\emph{The second case.} As $w\to w_+<\frac12$, there is a first point $x_{\mathrm h}>x_0$ with $w(x_{\mathrm h})=\frac12$. On $(-\infty,x_{\mathrm h})$ the equations hold. If $\Gam$ had a first zero $z$ in $(x_0,x_{\mathrm h})$, then $w$ would decrease on $(b,z)$, so $\frac12<w(z)<w_-$ and $\Gam'(z)<0$ by~\eqref{N}. But $\Gam<0$ to the left of $z$, so $\Gam'(z)\ge0$, a contradiction. So $\Gam<0$ on $(b,x_{\mathrm h})$, and $w$ is strictly decreasing there.
+\end{proof}
+
+\section{Estimates for strong shocks}\label{sec:est}
+From now on $w_-$ is large. We use two elementary bounds:
+\begin{equation}\label{el}
+h(w)\le w+\tfrac12,\qquad 1<q\le1+\frac1{4w_-} .
+\end{equation}
+The second follows from $q-1\le\frac12(q^2-1)$ and~\eqref{q2}, as $\frac{8w-1}{(4w+1)^2}\le\frac{8w}{16w^2}$.
+
+\begin{lemma}\label{lem:GamPsi}
+Let $1\le w\le w_-$ and $a\ge0$. Then
+\begin{equation}\label{Gup}
+-\Gam\ \ge\ ea(1+w)(2w-1)+(4-e)\bigl(w-\tfrac12\bigr)-\frac{(w+\frac12)\,S_5}{4w_-} .
+\end{equation}
+If in addition $a(1+w)\le1$, then $\Psi\le10e$.
+\end{lemma}
+\begin{proof}
+By~\eqref{el}, $qhS_5\le(w+\frac12)S_5+(w+\frac12)S_5/(4w_-)$, and $(1+w)S_3-(w+\frac12)S_5=(4-e)(w-\frac12)$. This gives~\eqref{Gup}. For $\Psi$, note that
+\[
+qh-w\le\tfrac12+\frac{w+\frac12}{4w_-}\le\tfrac12+\tfrac14+\tfrac18<1 .
+\]
+So the second term in~\eqref{id3} is at most $\frac32e\,(c-e-2)=9e$. In the first term the coefficient of $w$ is negative, and $a\le\frac12$, so that term is at most $\frac12e\cdot\frac{e+2}2<e$.
+\end{proof}
+
+We now fix
+\begin{equation}\label{w1}
+w_1=\max\Bigl\{\frac{36}e,\ \frac{164}{1-e}\Bigr\},
+\end{equation}
+which depends only on $e$ and is larger than $20$, and we assume $w_->2w_1$. By Proposition~\ref{prop:start}, $w$ takes every value in $[w_1,w_-)$ exactly once on $(b,x_{\mathrm h})$. Let $x_2<x_1$ be the points in $(b,x_{\mathrm h})$ with
+\[
+w(x_2)=\tfrac12w_-,\qquad w(x_1)=w_1 .
+\]
+
+\begin{lemma}[Step 1]\label{lem:step1}
+$a(1+w)<1$ on $(b,x_1]$.
+\end{lemma}
+\begin{proof}
+As $x\downarrow b$, $a(1+w)\to\frac{3(1+w_-)}{4w_-+1}<1$, because $w_->2$. Suppose there is a first point $x$ in $(b,x_1]$ with $a(1+w)=1$. There $w_1\le w\le w_-$. By~\eqref{ode} and~\eqref{id3},
+\begin{align}
+\frac{\bigl(a(1+w)\bigr)'}{g\,a}&=2(1+w)\Phi+3w\Gam\notag\\
+&=2(1+w)\Psi+\bigl((1-e)w-(e+2)\bigr)\Gam .\label{barrier}
+\end{align}
+We bound $\Gam$ at this point. As $w\ge1$ and $w\le w_-$,
+\[
+\frac{(w+\frac12)S_5}{4w_-}\le\Bigl(1+\frac1{2w}\Bigr)\frac{2cw+5e+4}4\le\frac{cw}2+\frac{5e+4}4+\frac c4+\frac{5e+4}8<\frac{cw}2+6 .
+\]
+With $a(1+w)=1$, \eqref{Gup} gives
+\[
+-\Gam\ge e(2w-1)+(4-e)\bigl(w-\tfrac12\bigr)-\tfrac12cw-6=\tfrac e2w-\tfrac e2-8\ge\tfrac e2w-9\ge\tfrac e4w ,
+\]
+because $2e+4-e-\frac12(e+8)=\frac e2$ and $ew\ge36$. By Lemma~\ref{lem:GamPsi} the first term in~\eqref{barrier} is at most $20e(1+w)\le40ew$. Since $(1-e)w-(e+2)>164-3=161$, the second term is less than $-161\cdot\frac e4w<-40ew$. So the derivative of $a(1+w)$ is negative at $x$. But at a first point where the value $1$ is reached from below it is $\ge0$. This is a contradiction.
+\end{proof}
+
+\begin{lemma}[Step 2]\label{lem:step2}
+$a(x_1)\le3\,\bigl(\frac12w_-\bigr)^{-(1-e)/3}$.
+\end{lemma}
+\begin{proof}
+On $[x_2,x_1]$ we have $w_1\le w\le\frac12w_-$. The last term of~\eqref{Gup} is then at most half of the bound found in Step~1, that is, at most $\frac14cw+3$. So
+\[
+-\Gam\ge(4-e)\bigl(w-\tfrac12\bigr)-\tfrac14cw-3\ge\bigl(2-\tfrac54e\bigr)w-5\ge\tfrac34w-5\ge\tfrac12w ,
+\]
+as $w\ge20$. By Step~1 and Lemma~\ref{lem:GamPsi}, $\Psi\le10e$. Consider
+\[
+L=\ln a+\tfrac{e+2}3\ln w-\frac{14e}w .
+\]
+By~\eqref{ode} and~\eqref{id3},
+\[
+\frac{L'}g=2\Phi+(e+2)\Gam+42e\,\frac{\Gam}w=2\Psi+42e\,\frac\Gam w\le20e-21e<0 .
+\]
+Hence $L(x_1)\le L(x_2)$. At $x_2$, Step~1 gives $a(x_2)<(\frac12w_-)^{-1}$, so
+\[
+L(x_2)\le\bigl(\tfrac{e+2}3-1\bigr)\ln\tfrac{w_-}2=-\tfrac{1-e}3\,\ln\tfrac{w_-}2 .
+\]
+At $x_1$, $\ln a(x_1)\le L(x_1)+14e/w_1$, as $\ln w_1>0$. Since $14e/w_1<\frac{14}{20}$ and $\exp(0.7)<3$, the lemma follows.
+\end{proof}
+
+This is the point of the argument. For large $w_-$ the energy density in units of the momentum flux is small when the velocity has come down to the fixed value $w_1$. Below $w_1$ the limiting system with $a=0$ and $q=1$ decides.
+
+\begin{lemma}\label{lem:zero}
+Put $\Gam_0(w)=h\,S_5-(1+w)S_3$, which is $\Gam$ at $a=0$ and $q=1$. Then $\Gam_0(w)<0$ for all $w\ge\ws$.
+\end{lemma}
+\begin{proof}
+Both terms are positive, so it is enough to compare squares. As $h^2=w(1+w)$, the claim is that $wS_5^2-(1+w)S_3^2<0$. This follows from the identity
+\[
+c\,\bigl(wS_5^2-(1+w)S_3^2\bigr)=-4(4-e)D(w)^2-4(e+2)^2D(w)-9e(e+2)^2 ,
+\]
+since $D(w)\ge0$ for $w\ge\ws$.
+\end{proof}
+
+\begin{lemma}[Step 3]\label{lem:step3}
+There are $m,M,\delta>0$, depending only on $e$, such that
+\begin{equation}\label{comp}
+\Gam\le-m\quad\text{and}\quad\abs\Phi\le M\qquad\text{whenever }\ \ws\le w\le w_1,\ \ 0\le a\le\delta,\ \ 1\le q\le1+\delta .
+\end{equation}
+If $w_-$ is large enough, then the following holds. Let $X>x_1$, possibly $X=\infty$, be such that $w>\ws$ on $(-\infty,X)$. Then $a<\delta$ and $w\le w_1$ on $[x_1,X)$, and hence $\Gam\le-m$ there.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:zero} the continuous function $\Gam_0$ has a negative maximum on the compact interval $[\ws,w_1]$. As $\Gam$ and $\Phi$ are continuous in $(q,a,w)$, \eqref{comp} follows. Let $N=1+\frac{2M}{3m}$, and choose $w_-$ so large that
+\begin{equation}\label{choice}
+w_->2w_1,\qquad \frac1{4w_-}\le\delta,\qquad 3\Bigl(\frac{w_-}2\Bigr)^{-(1-e)/3}\Bigl(\frac{w_1}{\ws}\Bigr)^N<\delta .
+\end{equation}
+Then $1<q\le1+\delta$, and $a(x_1)<\delta$ by Step~2. Let $t\in(x_1,X)$ be such that $a\le\delta$ and $w\le w_1$ on $[x_1,t]$. On this interval \eqref{ode} and~\eqref{comp} give $w'<0$ and
+\[
+\bigl(\ln(a\,w^N)\bigr)'=g\,(2\Phi+3N\Gam)\le g\,(2M-3Nm)<0 .
+\]
+Therefore $w<w_1$ on $(x_1,t]$ and
+\[
+a(t)\le a(x_1)\Bigl(\frac{w_1}{w(t)}\Bigr)^N\le a(x_1)\Bigl(\frac{w_1}{\ws}\Bigr)^N<\delta .
+\]
+Both conditions hold strictly at $t$, so the set of such $t$ is open in $(x_1,X)$. It is also closed there. It is not empty, because $a(x_1)<\delta$ and $w'(x_1)<0$. So it is all of $(x_1,X)$.
+\end{proof}
+
+\section{End of the proof of Theorem~\ref{thm:main}}\label{sec:end}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $w_-$ satisfy~\eqref{choice}, and suppose that the shock has a $C^1$ profile. The conditions~\eqref{choice} hold for all $w_-$ above a number that depends only on $e$. We use the point $x_1$ of Section~\ref{sec:est}; there $w>\ws$ on $(-\infty,x_1]$.
+
+\emph{Case 1: $w>\ws$ on all of $\R$.} Step~3 with $X=\infty$ gives $\Gam\le-m$ on $[x_1,\infty)$. Let $x\to\infty$. Then $(a,w)\to(\alpha(w_+),w_+)$, because $k$ is also the ideal flux of the downstream state. By continuity $\Gam(\alpha(w_+),w_+)\le-m<0$. This contradicts Lemma~\ref{lem:rest}.
+
+\emph{Case 2: $w$ reaches $\ws$.} Let $X$ be the first point with $w(X)=\ws$. Then $X>x_1$, and Step~3 gives $\Gam\le-m$ on $[x_1,X)$. By continuity $\Gam(X)\le-m<0$. But $w\ge\ws$ on $(-\infty,X]$ and $w(X)=\ws$, so $\Gam(X)=0$ by the last statement of Lemma~\ref{lem:planar}. This is a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:eom}
+Let $e\in(0,1)$ and $v_->v^*(e)$. There are no functions $\ve>0$ and $v$ of $x$ in $C^2(\R)$ such that the fields $\ve$ and $u=(\sqrt{1+v^2},v,0,0)$ solve $\partial_aT^{ab}=0$ and $(\ve,v)$ tends to the two states of the shock as $x\to\pm\infty$.
+\end{corollary}
+\begin{proof}
+For such functions the equations say that $T^{11}$ and $T^{10}=T^{01}$ do not depend on $x$. So $(\ve,v)$ would be a $C^1$ profile.
+\end{proof}
+
+\begin{remark}
+The inequality $e<1$ is used in three places: for $\ws>0$, which makes the interval $[\ws,w_1]$ compact in $(0,\infty)$; for the factor $1-e$ in front of $w\Gam$ in~\eqref{barrier}; and for the exponent $(1-e)/3$ in Step~2.
+\end{remark}
+
+\section{The end point $e=1$}\label{sec:e1}
+In this section $e=1$, that is $\chi=\lambda=4$. We prove Theorem~\ref{thm:e1}. The proof in Lean avoids the unstable manifold theorem; see Section~\ref{sec:lean}. The letters $c$, $m$, $M$, $N$ and $L$ have new meanings here.
+
+\subsection{The equations}
+Now $n=3$, $D(w)=9w$ and $\ws=0$. By~\eqref{det}, $\det B=48v^2/\sqrt{1+v^2}$, so there is no singular point with $v>0$. We use the three-velocity
+\[
+V=\frac{v}{\sqrt{1+v^2}}\in(0,1),\qquad s=V^2,\qquad w=\frac{s}{1-s}.
+\]
+The function $q(w)$ becomes $Q(V)=4V/(1+3s)$, and the rest value of $a$ is $3(1-s)/(1+3s)$. Let $p$ and $m$ be the values of $V$ in the downstream and in the upstream state, and $q=Q(p)=Q(m)$. From
+\begin{equation}\label{QQ}
+Q(V)-Q(p)=\frac{4(V-p)(1-3pV)}{(1+3s)(1+3p^2)}
+\end{equation}
+we get $m=1/(3p)$ and
+\[
+\tfrac13<p<\tfrac1{\sqrt3}<m<1,\qquad 1<q<\tfrac2{\sqrt3}.
+\]
+Also $q>Q$ on $(0,p)$ and on $(m,1)$, and $q<Q$ on $(p,m)$.
+
+For $e=1$ one finds $\Phi=3wN/(1-s)$ and $\Gam=M/(1-s)^2$ with $M$, $N$ as follows. Introduce a new variable $t$ by $\dd t/\dd x=k/(36\,\eta_0\,\ve^{3/4}\,vV)>0$. By Lemma~\ref{lem:planar} and because $B$ is invertible for $v>0$, constancy of the two fluxes is, for $v>0$, equivalent to
+\begin{equation}\label{S}
+\begin{aligned}
+\dot V&=M:=-a(3s-1)+9qV(1+s)-3(1+5s),\\
+\dot a&=\frac{4VaN}{1-s},\qquad N:=a(3s-2)+3s+6-9qV .
+\end{aligned}
+\end{equation}
+The rest points with $0<V<1$, $a>0$ are the two states of the shock, $P_+$ at $V=p$ and $P_-$ at $V=m$. The condition $a>0$ is preserved.
+
+If $M=0$ and $s\ne\frac13$, then
+\[
+N=\frac{9V(1-s)(1+3s)\,(q-Q(V))}{1-3s}.
+\]
+Hence at a point with $M=0$
+\begin{equation}\label{null}
+\dot a>0\ \text{ if }\tfrac1{\sqrt3}<V<m;\qquad \dot a<0\ \text{ if }p<V<\tfrac1{\sqrt3};\qquad \dot a<0\ \text{ if }m<V<1 .
+\end{equation}
+At such a point $\dot V=0$, so $\dot M=(1-3s)\,\dot a$.
+
+The Jacobian matrix $J$ of~\eqref{S} at a rest point satisfies
+\begin{equation}\label{jac}
+\det J=\frac{432\,s(1-s)(1-3s)}{(1+3s)^2},\quad
+\operatorname{tr}J=-\frac{36V(1-2s)}{1+3s},\quad
+(\operatorname{tr}J)^2-4\det J=\frac{432\,s(4s-1)}{(1+3s)^2},
+\end{equation}
+and $\partial M/\partial a=1-3s\ne0$. So $P_-$ is a saddle, and its eigenvectors have a nonzero $V$-component. One branch of its unstable manifold starts with $V<m$ and $\dot V<0$; we call this orbit $O$. The other branch starts with $V>m$ and $\dot V>0$. We show that $O$ tends to $P_+$.
+
+\subsection{A lower bound for the energy density}
+Let $c=a/(1-s)$. From~\eqref{S},
+\begin{equation}\label{ceq}
+\dot c=6Vc\,(3-3qV-a).
+\end{equation}
+\begin{lemma}\label{lem:bar}
+As long as $p\le V<m$ on $O$, we have $c>C(V):=(V+2)/(4V)$.
+\end{lemma}
+\begin{proof}
+At $P_-$ we have $c=3/(1+3m^2)>C(m)$, because $12V-(V+2)(1+3s)=(1-V)(3V^2+9V-2)>0$ for $\frac13\le V<1$. So the inequality holds at the start of $O$. At a first point with $c=C(V)$ we would have $\frac{\dd}{\dd t}(c-C(V))\le0$. By~\eqref{S} and~\eqref{ceq} this derivative equals
+\[
+\Pi(q,V)=6VC\bigl(3-3qV-C(1-s)\bigr)-C'(V)\,M\big|_{a=C(1-s)} .
+\]
+It is affine in $q$, and $1<q\le Q(V)$ for $p\le V<m$. At the ends of this interval
+\begin{align*}
+\Pi(1,V)&=\frac{(1-V)\,R(V)}{8V^3},\qquad R=-3V^5+18V^4+3V^3+7V^2-9V+2,\\
+\Pi(Q(V),V)&=\frac{(1-V)^2(1+V)(3V^2+9V-2)(3V^3+9V^2-1)}{8V^3(1+3V^2)} .
+\end{align*}
+The last two brackets increase with $V$ and are $\frac43$ and $\frac19$ at $V=\frac13$. The Bernstein coefficients of $R$, of degree $5$, are
+\[
+\tfrac8{81},\tfrac{19}{270},\tfrac1{10},\tfrac{143}{720},\tfrac{91}{240},\tfrac{21}{32}\ \text{ on }[\tfrac13,\tfrac12],\qquad
+\tfrac{21}{32},\tfrac{119}{80},\tfrac{51}{16},\tfrac{123}{20},\tfrac{109}{10},18\ \text{ on }[\tfrac12,1].
+\]
+They are positive, so $R>0$ on $[\frac13,1]$. Hence $\Pi>0$, a contradiction.
+\end{proof}
+There is also an upper bound. By~\eqref{ceq}, $\dot c<0$ where $a\ge3$, and for $V\le m$ this holds as soon as $c\ge3/(1-m^2)$. So $a$ and $c$ stay bounded on $O$ while $0<V\le m$.
+
+\subsection{The descent to the downstream velocity}
+\begin{lemma}\label{lem:desc}
+On $O$ the velocity $V$ decreases until it reaches the value $p$, or it decreases for all $t$ and $O$ tends to $P_+$. After $V$ has passed $1/\sqrt3$ it stays below $1/\sqrt3$.
+\end{lemma}
+\begin{proof}
+Let $\frac1{\sqrt3}<V<m$. At a first zero of $M$ we would have $\dot M\ge0$. But $\dot M=(1-3s)\dot a<0$ by~\eqref{null}. So $V$ decreases there. For $p<V<\frac1{\sqrt3}$ a first zero of $M$ is excluded in the same way, since both signs change. On $V=\frac1{\sqrt3}$ we have $M=4\sqrt3\,q-8<0$. So the orbit crosses this line only downwards, and at most once.
+
+Suppose that $V$ never reaches $p$. Then $V$ decreases to a limit $V_0\in[p,m)$. By Lemma~\ref{lem:bar} and the upper bound, the orbit is bounded and $a$ is bounded away from $0$. The $\omega$-limit set is nonempty, compact and invariant, and $V=V_0$ on it, so $M=0$ on it. This excludes $V_0=\frac1{\sqrt3}$. For $V_0\ne\frac1{\sqrt3}$ the equation $M=0$ fixes $a$, so the set is a rest point. The only one with $p\le V<m$ is $P_+$.
+\end{proof}
+If $V$ never reaches $p$, we are done. Otherwise let $t_1$ be the first value of $t$ with $V=p$. Then $\dot V(t_1)\le0$.
+
+\subsection{A Lyapunov function}
+For $0<V<\frac1{\sqrt3}$ put
+\begin{gather*}
+Z=\frac{a}{(1-s)(1-3s)},\qquad L=(1-s)(1-3s)^2,\\
+F(V)=\frac{3(1+5s)-9qV(1+s)}{L},\qquad G(V)=\frac{36\,s(1+3s)\,(Q(V)-q)}{(1-s)(1-3s)^3}.
+\end{gather*}
+Then~\eqref{S} becomes
+\begin{equation}\label{ZV}
+\dot V=L\,(Z-F(V)),\qquad \dot Z=-L\,G(V)\,Z ,
+\end{equation}
+where $G<0$ on $(0,p)$ and $G>0$ on $(p,\frac1{\sqrt3})$. At $P_+$ we have $Z=K:=F(p)$. Define
+\[
+E=Z-K\ln Z+\int_p^V G .
+\]
+The integral is nonnegative, and~\eqref{ZV} gives
+\begin{equation}\label{Edot}
+\dot E=-L\,G(V)\,\bigl(F(V)-F(p)\bigr).
+\end{equation}
+\begin{lemma}\label{lem:F}
+On $(0,\frac1{\sqrt3})$ the difference $F(V)-F(p)$ has the sign of $V-p$. So $\dot E\le0$, with equality only for $V=p$.
+\end{lemma}
+\begin{proof}
+Write $V=X/\sqrt3$ and $p=r/\sqrt3$ with $0<X<1$ and $\frac1{\sqrt3}<r<1$. Then
+\begin{gather*}
+F(V)-F(p)=\frac{\sqrt3\,(V-p)\,H(X,r)}{L\,(1-3p^2)(1+3p^2)},\\
+H=X^5+X^4r+X^3r^2+5X^2r^3-5X^3-9X^2r-9Xr^2+3r^3+12X .
+\end{gather*}
+The identity
+\begin{align*}
+-3\,\partial_X^2H={}&60X(1-X^2)+36Xr(1-X)+18Xr(1-r)\\
+&+30r(1-r^2)+30X(1-r)+24r(1-X)
+\end{align*}
+shows that $H$ is concave in $X$ on $[0,1]$. Its end values are $H(0,r)=3r^3>0$ and $H(1,r)=8(1-r)^2(1+r)>0$. Hence $H>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:quarter}
+$V>\frac14$ for all $t\ge t_1$.
+\end{lemma}
+\begin{proof}
+Let $Z_1=Z(t_1)$. Since $\dot V(t_1)\le0$, \eqref{ZV} gives $Z_1\le K$. By Lemma~\ref{lem:bar},
+\[
+Z_1>\frac{p+2}{4p(1-3p^2)}>\frac{7/3}{8/9}=\frac{21}8,
+\]
+because $p(1-3p^2)$ decreases for $p>\frac13$ and is $\frac29$ at $p=\frac13$. The function $F$ decreases with $q$, and $q>1$, so $F(\frac14)<\frac{2112}{845}<\frac{21}8$.
+
+Suppose that $V=\frac14$ at some first $t_2>t_1$, and let $t_3$ be the last point of $[t_1,t_2)$ with $V=p$. Then $\dot V(t_3)\le0$, so $Z(t_3)\le K$. By Lemma~\ref{lem:F}, $E(t_3)\le E(t_1)$. On the line $V=p$ we have $E=Z-K\ln Z$, which decreases strictly for $0<Z\le K$. So $Z(t_3)\ge Z_1$. On $(t_3,t_2)$ we have $V<p$, hence $G<0$ and $Z$ increases. So $Z(t_2)>Z_1>F(\frac14)$, and $\dot V(t_2)>0$ by~\eqref{ZV}. This is impossible, since $V>\frac14$ before $t_2$.
+\end{proof}
+
+\subsection{Existence and uniqueness of the profile}
+\begin{proof}[Proof of Theorem~\ref{thm:e1}]
+\emph{Existence.} Suppose that $t_1$ exists. For $t\ge t_1$ we have $\frac14<V<\frac1{\sqrt3}$ and $E\le E(t_1)$. As the integral in $E$ is nonnegative, $Z-K\ln Z$ is bounded above, so $Z$ stays in a compact subset of $(0,\infty)$. Then the integral is bounded above as well. It tends to $\infty$ as $V\to\frac1{\sqrt3}$, because $G$ grows like $(1-3s)^{-3}$. So $V$ stays away from $\frac1{\sqrt3}$, and the orbit stays in a compact subset of the strip. By LaSalle's principle and Lemma~\ref{lem:F} its $\omega$-limit set is an invariant subset of $\{V=p\}$. There $\dot V=0$ forces $Z=K$. So $O$ tends to $P_+$. By Lemma~\ref{lem:desc} this also holds if $t_1$ does not exist.
+
+The closure of $O$ is a compact subset of $\{\frac14\le V<1,\ a>0\}$, on which $\dd x/\dd t$ is bounded above and below by positive constants. So $x$ runs over all of $\R$. The functions $\ve=ka$ and $v=V/\sqrt{1-s}$ are smooth in $x$, their fluxes are constant, and they tend to the two states of the shock.
+
+\emph{Uniqueness.} Let $(\ve,v)$ be a $C^1$ profile, and let $(-\infty,x_0)$ be the largest interval of this form on which $v>0$. The fluxes have the right values by Lemma~\ref{lem:const}, whose proof only needs $w_->\ws=0$. So on this interval the profile is an orbit of~\eqref{S} that tends to the saddle $P_-$ as $t\to-\infty$. It is not constant, since otherwise its limit at $+\infty$ would be wrong. Hence it is one of the two branches of the unstable manifold. On the branch with $V>m$ we have $\dot V>0$ at the start, and at a first zero of $M$ we would have $\dot M\le0$, while $\dot M=(1-3s)\dot a>0$ by~\eqref{null}. So $V$ would increase for ever and not tend to $p$. The profile is therefore $O$ on $(-\infty,x_0)$. There $V>\frac14$, so $x_0=\infty$. The parametrization of $O$ by $x$ is unique up to a translation.
+\end{proof}
+
+\begin{remark}
+By~\eqref{jac}, $P_+$ is a focus if $p<\frac12$ and a node if $p\ge\frac12$. So for $p<\frac12$, that is for upstream speeds above $\frac23$, the velocity oscillates about its downstream value infinitely often. This agrees with the range of oscillatory profiles found by Pellhammer~\cite{P23}. In a numerical integration of the flux equations for six shocks with $p$ between $0.33334$ and $0.56$, the smallest value of $V$ on the profile was $0.311$. This suggests that the bound $\frac14$ is not sharp.
+\end{remark}
+
+\section{Numerical thresholds (not part of the proof)}\label{sec:numerics}
+The proof gives no useful value of $v^*(e)$. This section reports a numerical computation of the strength at which the profile disappears. Nothing in the proof depends on it.
+
+For given $e$ and $w_-$ we integrate the system $\dot a=2a\Phi$, $\dot w=3w\Gam$, divided by $1+w$, in the variables $\ln a$ and $\ln w$. We start close to the upstream state on its unstable direction, on the side of decreasing $w$, and stop when the orbit either comes close to the downstream state or reaches $w=\ws$. We increase $\log_{10}w_-$ in steps of $0.05$ ($0.2$ for $e\ge0.64$) until the second case occurs for the first time, and then bisect. This finds the first change on the grid; it does not exclude a narrower window of breakdown below it. Table~\ref{tab} shows the result.
+
+\begin{table}[ht]
+\centering\small\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cccc}\toprule
+$e$ & $\log_{10}w_-$ & $v_-$ & $1-V_-$\\\midrule
+$0.01$ & $2.00$ & $9.95$ & $5.0\times10^{-3}$\\
+$0.05$ & $1.58$ & $6.19$ & $1.3\times10^{-2}$\\
+$0.1$ & $1.53$ & $5.84$ & $1.4\times10^{-2}$\\
+$0.2$ & $1.68$ & $6.94$ & $1.0\times10^{-2}$\\
+$0.3$ & $1.99$ & $9.86$ & $5.1\times10^{-3}$\\
+$0.4$ & $2.44$ & $16.7$ & $1.8\times10^{-3}$\\
+$0.5$ & $3.11$ & $36.1$ & $3.8\times10^{-4}$\\
+$0.64$ & $4.68$ & $219$ & $1.0\times10^{-5}$\\
+$0.7$ & $5.78$ & $780$ & $8.2\times10^{-7}$\\
+$0.8$ & $9.05$ & $3.3\times10^{4}$ & $4.5\times10^{-10}$\\
+$0.9$ & $18.70$ & $2.2\times10^{9}$ & $1.0\times10^{-19}$\\\bottomrule
+\end{tabular}
+\caption{Numerical values of the upstream state at which the orbit from the upstream state first reaches the singular line. Here $w_-=v_-^2$, and $V_-=v_-/\sqrt{1+v_-^2}$ is the upstream speed in units of the speed of light. These are numerical results, not bounds.}\label{tab}
+\end{table}
+
+The values of $\log_{10}w_-$ were the same to four decimal places for two integrators with different tolerances and starting points. For $e\ge0.64$ the second integrator searched only from $0.5$ below the value found by the first. For every $e$ in the table the orbit also reached the singular line at the eight values that lie one to eight steps above the threshold. A separate program with 50 digits, which builds the equations from the stress tensor and not from $\Phi$ and $\Gam$, found the change between $\log_{10}w_-\pm0.002$ for all rows with $e\ge0.05$. For $e=0.01$ it confirmed only the upper value, because its run at the lower value reached neither end within the allowed number of steps. For $e=2/15$ the same method gives $\log_{10}w_-=1.56$, that is $q(w_-)^{-2}=0.9866$. The thesis~\cite{Pthesis} draws the orbits for this $e$ at the values $0.9$, $0.97$ and $0.987$ of the same quantity and reports the collision as it increases. This is consistent with our value.
+
+Three things can be read off. The thresholds are lowest for $e$ near $0.1$, where the upstream speed is about $0.986$. They grow very fast as $e\to1$, in accordance with Theorem~\ref{thm:e1}. For $e=0.64$, frame~B of~\cite{PP}, the threshold is at $V_-\approx0.99999$, above the strongest example $V_-=0.9999$ shown there.
+
+\section{The Lean formalization}\label{sec:lean}
+Theorem~\ref{thm:main} and Corollary~\ref{cor:eom} have been proved in Lean~4~\cite{Lean} with the library Mathlib~\cite{Mathlib}, both at version 4.35.0. Theorem~\ref{thm:e1} has been proved there as well. Corollary~\ref{cor:only} has not, because it uses Freistühler's theorem. The files are in the folder \texttt{bdnk-hydrodynamics/BDNK/Shock} of the repository~\cite{Repo}. Theorem~\ref{thm:main} and Corollary~\ref{cor:eom} are in the main branch, from commit
+\begin{center}\small\nolinkurl{ddcf6e88570c4c8d2e4c2342fc7678354e9f6cbc}.\end{center}
+The files for Theorem~\ref{thm:e1} are in the subfolder \texttt{E1}. They are in the main branch from commit
+\begin{center}\small\nolinkurl{76e9f9542c43f9084b8c3e1a964b50e2b6ee6225}.\end{center}
+
+\subsection{What is stated}
+All definitions are in \texttt{Defs.lean}. The names below are in the namespace \texttt{BDNK.Shock}. The main theorem reads
+\begin{center}\small\begin{minipage}{14cm}\begin{verbatim}
+theorem no_profile_of_strong_shock {e : ℝ} (he : 0 < e) (he1 : e < 1) :
+    ∃ V : ℝ, ∀ η₀ > 0, ∀ εm vm εp vp : ℝ, V < vm →
+      IsShock (sharpFluid e η₀) εm vm εp vp →
+      ¬ ∃ ε v : ℝ → ℝ, IsProfile (sharpFluid e η₀) εm vm εp vp ε v
+\end{verbatim}\end{minipage}\end{center}
+The bound $V$ is chosen before $\eta_0$, so it depends on $e$ only. Theorem~\ref{thm:e1} is stated in two parts:
+\begin{center}\small\begin{minipage}{14cm}\begin{verbatim}
+theorem exists_smooth_profile {η₀ : ℝ} (hη : 0 < η₀)
+    {εm vm εp vp : ℝ} (hs : IsShock (sharpFluid 1 η₀) εm vm εp vp) :
+    ∃ ε v : ℝ → ℝ, ContDiff ℝ ∞ ε ∧ ContDiff ℝ ∞ v ∧
+      IsProfile (sharpFluid 1 η₀) εm vm εp vp ε v
+
+theorem profile_unique {η₀ : ℝ} (hη : 0 < η₀)
+    {εm vm εp vp : ℝ} (hs : IsShock (sharpFluid 1 η₀) εm vm εp vp)
+    {ε₁ v₁ ε₂ v₂ : ℝ → ℝ}
+    (h₁ : IsProfile (sharpFluid 1 η₀) εm vm εp vp ε₁ v₁)
+    (h₂ : IsProfile (sharpFluid 1 η₀) εm vm εp vp ε₂ v₂) :
+    ∃ d, ∀ x, ε₂ x = ε₁ (x + d) ∧ v₂ x = v₁ (x + d)
+\end{verbatim}\end{minipage}\end{center}
+
+The statement is tied to the stress tensor as follows. The repository already contained a definition \texttt{BDNK.Fields.stress} of the BDNK stress tensor for an arbitrary metric, energy density and velocity on $\R^4$ and arbitrary constitutive functions. It was written for theorems on causality and stability. The shock files use this definition unchanged.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \texttt{sharpFluid e η₀} is the choice of constitutive functions that corresponds to~\eqref{sharp}: $P=\ve/3$, $\eta=\eta_0\ve^{3/4}$, $\zeta=0$, and, in the notation of that file, $\tau_\ve=3\eta/(e\ve)$, $\tau_P=\eta/(e\ve)$, $\tau_Q=9\eta/((4-e)\ve)$, $\beta_\ve=3\eta/((4-e)\ve)$. With these values its stress tensor is~\eqref{stress}, \eqref{AQ}.
+\item \texttt{planar ε v} is the field on Minkowski space with $\ve=\ve(x^1)$ and $u=(\sqrt{1+v^2},v,0,0)$.
+\item \texttt{IsShock} is Definition~\ref{def:shock}. The ideal fluxes are the components $T^{11}$ and $T^{01}$ of the full tensor on constant fields.
+\item \texttt{IsProfile} is Definition~\ref{def:profile}, with $T^{11}$ and $T^{01}$ of the full tensor constant on $\R^4$.
+\end{itemize}
+So the matrix $B$, the functions $\Phi$ and $\Gam$ and the singular value $\ws$ do not occur in the statement. They are derived in the proof.
+
+\subsection{Main names and files}
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright}p{2.9cm}>{\raggedright}p{5.6cm}>{\raggedright\arraybackslash}p{6.0cm}}\toprule
+File & Content & Main names\\\midrule
+\texttt{Defs} & Section~\ref{sec:setup}, and $\Phi$, $\Gam$ & \texttt{sharpFluid}, \texttt{planar}, \texttt{IsShock}, \texttt{IsProfile}\\
+\texttt{Causal} & the characteristic speeds & \texttt{sharpFluid\_quad}, \texttt{sharpFluid\_shear}\\
+\texttt{Bridge} & Lemma~\ref{lem:flux}, from the tensor & \texttt{planar\_stress\_one\_one}, \texttt{planar\_stress\_zero\_one}\\
+\texttt{Reduce} & Lemmas~\ref{lem:const} and~\ref{lem:planar} & \texttt{IsShock.reduce}, \texttt{IsProfile.reduce}\\
+\texttt{Algebra} & Section~\ref{sec:algebra} & \texttt{Phi\_pos\_of\_Gam\_eq\_zero}, \texttt{Phi\_neg\_of\_Gam\_eq\_zero}, \texttt{Phi\_add\_Gam}\\
+\texttt{Start} & Proposition~\ref{prop:start} & \texttt{start}\\
+\texttt{Estimates} & the inequalities of Section~\ref{sec:est} & \texttt{barrier}, \texttt{middle}, \texttt{compact\_part}\\
+\texttt{Finish} & Steps 1--3 along the profile, end of the proof & \texttt{no\_prof}\\
+\texttt{Main} & Theorem~\ref{thm:main} & \texttt{no\_profile\_of\_strong\_shock}\\
+\texttt{Consequences} & Corollary~\ref{cor:eom} and complements & \texttt{no\_stationary\_solution\_of\_\allowbreak strong\_shock}, \texttt{shock\_exists}, \texttt{sharpFluid\_causal}\\
+\texttt{E1/Algebra} & the identities and inequalities of Section~\ref{sec:e1} & \texttt{upper\_barrier}, \texttt{lower\_barrier}, \texttt{FF\_sub}\\
+\texttt{E1/Flow} & flows, LaSalle's principle & \texttt{exists\_flow}, \texttt{lasalle}\\
+\texttt{E1/Exist} & existence of the orbit & \texttt{exists\_orbit}\\
+\texttt{E1/Unique} & uniqueness of the orbit & \texttt{orbit\_unique}\\
+\texttt{E1/Main} & Theorem~\ref{thm:e1} & \texttt{exists\_smooth\_profile}, \texttt{profile\_unique}\\
+\texttt{E1/Consequences} & the profile solves $\partial_aT^{ab}=0$ & \texttt{exists\_stationary\_solution}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The complements answer two questions about the statement. The theorem \texttt{shock\_exists} constructs the shock~\eqref{down} for every $v_->1/\sqrt2$, so the theorems are not empty. The theorems \texttt{sharpFluid\_causal} and \texttt{sharpFluid\_quad} show that the fluid is causal, in the sense of the characteristics of the equations, and that the squared sound speeds are $1$ and $(1-e)/9$.
+
+The Lean proof of Theorem~\ref{thm:e1} differs from Section~\ref{sec:e1} at two places, because we did not find the unstable manifold theorem in Mathlib.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Existence of $O$.} Besides the barrier of Lemma~\ref{lem:bar} there is an upper one, $a\le3-3qV$, which passes through $P_-$. Where $a=3-3qV$ and $M<0$, the derivative of $a-3+3qV$ is $M\,(3q(1+s)-6V)/(1-s)<0$, since $q>1$ and $1+s\ge2V$. So the region between the barriers, with $M\le0$, can only be left through $V=p$. Orbits that start in it closer and closer to $P_-$ all reach a fixed line $V=\text{const}$, and they need longer and longer to do so. By compactness there is a point on this line whose whole backward orbit stays in the region. On it $V$ is monotone, so this orbit comes from $P_-$.
+\item \emph{Uniqueness of $O$.} The signs of $\dot M$ show that a profile starts with $V<m$ and $M<0$, and then also with $a<3-3qV$. Near $V=m$ two profiles are graphs over $V$. In this region the slope $\dot c/\dot V$ increases with $a$ for fixed $V$. So the squared difference of the two functions $c(V)$ does not decrease in $V$. It tends to $0$ as $V\to m$, hence it is $0$.
+\end{itemize}
+
+The Lean proof of Theorem~\ref{thm:main} follows Sections~\ref{sec:reduction} to~\ref{sec:end}. The constants in the estimates are different, and $N$ is an integer there. The numerical Section~\ref{sec:numerics}, the consequence of Pellhammer's proposition in Section~\ref{sec:earlier} and the uniqueness of the downstream state are not in Lean.
+
+\subsection{Axioms and checks}
+\begin{sloppypar}
+The full build of the repository passed. The file \texttt{BDNK/Axioms.lean} lets Lean print the axioms used by \texttt{no\_profile\_of\_strong\_shock}, \texttt{no\_stationary\_solution\_of\_strong\_shock}, \texttt{shock\_exists}, \texttt{sharpFluid\_causal}, \texttt{sharpFluid\_quad}, \texttt{exists\_smooth\_profile}, \texttt{profile\_unique} and \texttt{exists\_stationary\_solution}. For each of them they are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the three standard axioms of Lean. In particular no proof is left out by \texttt{sorry}. The identities in this paper, including those of Section~\ref{sec:e1}, were also checked with a computer algebra system, starting from~\eqref{stress}.
+\end{sloppypar}
+
+Lean checks that the proof is correct for the statement as it is written in Lean. It does not check that this statement is the right one. A reader who wants to rely on the theorem should compare \texttt{Defs.lean} of the shock folder and the definition of the stress tensor in \texttt{BDNK/Defs.lean} with Section~\ref{sec:setup}.
+
+\section{Who did what}\label{sec:who}
+Claude, an AI model made by Anthropic, found the proofs, wrote them down, wrote the Lean code, made the numerical computations and wrote this text. No expert in the field has reviewed the statements, the proofs, the Lean definitions or the comparison with earlier work. The paper has not been peer reviewed.
+
+\section{What the theorems do not say}\label{sec:limits}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Theorem~\ref{thm:e1} says nothing about stability.} We do not know whether the profiles for $e=1$ are stable in time.
+\item \emph{There is no explicit threshold for $e<1$.} The constants $m$, $M$ and $\delta$ in Step~3 come from compactness, and we have not tried to compute them. We also do not prove that there is a single critical strength, below which all shocks have profiles and above which none has. Theorem~\ref{thm:main} says nothing about shocks of moderate strength.
+\item \emph{Only $C^1$ profiles are excluded.} We say nothing about weak or discontinuous stationary solutions, or about what a solution of the full equations does in time when it starts close to such a shock.
+\item \emph{Only the sharply causal conformal fluid is treated.} Other equations of state, a conserved charge, and parameters for which the fastest signal is faster than light are not covered.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{BF} Y.~Bea and P.~Figueras, \emph{Field redefinitions and evolutions in relativistic Navier--Stokes}, J.\ High Energy Phys.\ \textbf{11} (2024) 110, \arxiv{2312.16671}.
+\bibitem{BDN18} F.~S.~Bemfica, M.~M.~Disconzi and J.~Noronha, \emph{Causality and existence of solutions of relativistic viscous fluid dynamics with gravity}, Phys.\ Rev.\ D \textbf{98} (2018) 104064, \arxiv{1708.06255}.
+\bibitem{BDN22} F.~S.~Bemfica, M.~M.~Disconzi and J.~Noronha, \emph{First-order general-relativistic viscous fluid dynamics}, Phys.\ Rev.\ X \textbf{12} (2022) 021044, \arxiv{2009.11388}.
+\bibitem{F21} H.~Freistühler, \emph{Nonexistence and existence of shock profiles in the Bemfica--Disconzi--Noronha model}, Phys.\ Rev.\ D \textbf{103} (2021) 124045, \arxiv{2103.16661}.
+\bibitem{FT23} H.~Freistühler and B.~Temple, \emph{On shock profiles in four-field formulations of dissipative relativistic fluid dynamics}, \arxiv{2303.11829} (2023).
+\bibitem{HK} R.~E.~Hoult and P.~Kovtun, \emph{Stable and causal relativistic Navier--Stokes equations}, J.\ High Energy Phys.\ \textbf{06} (2020) 067, \arxiv{2004.04102}.
+\bibitem{Kovtun} P.~Kovtun, \emph{First-order relativistic hydrodynamics is stable}, J.\ High Energy Phys.\ \textbf{10} (2019) 034, \arxiv{1907.08191}.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (2020) 367--381, \doi{10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{Lean} L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE~28, Lecture Notes in Computer Science (2021) 625--635, \doi{10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{OD} D.~D.~de~Oliveira and G.~S.~Denicol, \emph{Breakdown of smooth shock solutions in transient relativistic hydrodynamics}, \arxiv{2607.15756} (2026).
+\bibitem{PP} A.~Pandya and F.~Pretorius, \emph{Numerical exploration of first-order relativistic hydrodynamics}, Phys.\ Rev.\ D \textbf{104} (2021) 023015, \arxiv{2104.00804}.
+\bibitem{PMP} A.~Pandya, E.~R.~Most and F.~Pretorius, \emph{Conservative finite volume scheme for first-order viscous relativistic hydrodynamics}, Phys.\ Rev.\ D \textbf{105} (2022) 123001, \arxiv{2201.12317}.
+\bibitem{PD1} V.~Pellhammer, \emph{A generically singular type of saddle--node bifurcation that occurs for relativistic shock waves}, Physica D \textbf{453} (2023) 133829, \doi{10.1016/j.physd.2023.133829}{doi:10.1016/j.physd.2023.133829}. Not read.
+\bibitem{PD2} V.~Pellhammer, \emph{Relativistic shock profiles as an instance of two-scale spatial dynamics}, Physica D \textbf{454} (2023) 133856, \doi{10.1016/j.physd.2023.133856}{doi:10.1016/j.physd.2023.133856}. Not read.
+\bibitem{P23} V.~Pellhammer, \emph{Oscillating shock profiles in relativistic fluid dynamics}, in: Hyperbolic Problems: Theory, Numerics, Applications, Volume~I, SEMA SIMAI Springer Series (2024) 341--350, \arxiv{2301.11743}.
+\bibitem{Pthesis} V.~Pellhammer, \emph{Effects of the background viscosity in hyperbolic systems of conservation laws}, doctoral thesis, University of Konstanz (2024), \href{http://nbn-resolving.de/urn:nbn:de:bsz:352-2-a52cnd3tn8lc0}{urn:nbn:de:bsz:352-2-a52cnd3tn8lc0}.
+\bibitem{Repo}\raggedright Lean files for this paper: \url{https://github.com/mengqilu26-ops/relativity-theorems-lean/pull/3} (merged; it contains the files for $e<1$).
+\end{thebibliography}
+\end{document}
