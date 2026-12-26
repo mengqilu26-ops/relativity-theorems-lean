@@ -11,6 +11,7 @@ import EulerShock.All
 import KerrCauchyHorizon
 import EinsteinVlasov.Main
 import BDNK.Main
+import BDNK.Shock.Consequences
 
 /-!
 Prints the axioms used by the main theorems of every folder. After `lake build`, run
@@ -51,3 +52,8 @@ Prints the axioms used by the main theorems of every folder. After `lake build`,
 #print axioms BDNK.bdnk_stronglyHyperbolic
 #print axioms BDNK.bdnk_linear_wellPosed
 #print axioms BDNK.bdnk_linear_stability
+#print axioms BDNK.Shock.no_profile_of_strong_shock
+#print axioms BDNK.Shock.no_stationary_solution_of_strong_shock
+#print axioms BDNK.Shock.shock_exists
+#print axioms BDNK.Shock.sharpFluid_causal
+#print axioms BDNK.Shock.sharpFluid_quad
