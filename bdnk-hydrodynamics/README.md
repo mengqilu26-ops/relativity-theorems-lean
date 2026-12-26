@@ -41,6 +41,24 @@ propagate inside the light cone needs the missing part of (b).
 - `bdnk_nonvacuous` gives an explicit fluid satisfying everything at once
   (`P = ε/3`, `η = 1`, `ζ = 0`, `τ_ε = τ_Q = 8`, `τ_P = 2`, `β_ε = 8/3`, at `ε = 3/4`).
 
+## Strong shocks have no smooth profile (`BDNK/Shock/`)
+
+This part is not on the source page. It concerns the conformal fluid `P = ε/3`, `η = η₀ ε^{3/4}`, `ζ = 0` in the sharply causal case: the
+fastest signal has exactly the speed of light. One parameter `e = 4η/(3μ)` in `(0,1)` remains.
+
+**Theorem** (`BDNK.Shock.no_profile_of_strong_shock`). For every `e ∈ (0,1)` there is `V`, not depending on `η₀`, such that no standing shock with
+upstream velocity `v₋ > V` (spatial part of the four-velocity) has a C¹ profile.
+
+- A profile is a pair of C¹ functions `ε > 0`, `v` of `x¹` for which `T¹¹` and `T⁰¹`, computed from `Fields.stress`, are constant, and which tends to the
+  two states of the shock.
+- `no_stationary_solution_of_strong_shock` says the same for C² solutions of `∇_m T^{mn} = 0`.
+- `shock_exists`: for every `v₋ > 1/√2` there is a shock, so the theorem is not vacuous.
+- `sharpFluid_causal`, `sharpFluid_quad`: the fluid is causal, and the squared sound speeds are `1` and `(1-e)/9`.
+- Not covered: the end point `e = 1`, an explicit `V`, and profiles that are not C¹.
+
+The proof on paper, with the earlier work and how it relates to it, is in [`SHOCKS.md`](SHOCKS.md). The breakdown was seen numerically in V. Pellhammer's
+thesis (Konstanz 2024). We are not aware of an earlier proof, but some related work could not be checked. No expert has reviewed this.
+
 ## Two remarks on the sources
 
 1. The page says characteristic *hypersurfaces* are non-timelike. That is reversed: it is the
@@ -57,7 +75,7 @@ propagate inside the light cone needs the missing part of (b).
 
 `Defs` definitions · `Rest` symbol in the rest frame · `Jet` principal symbols from the operators ·
 `Frame` orthonormal frames · `Causality` (a) · `Strong`, `WellPosed` (b) · `Linearize`, `Stability` (c) ·
-`Main` final statements · `Axioms` audit.
+`Main` final statements · `Shock/` strong shocks · `Axioms` audit.
 
 ## Building
 
