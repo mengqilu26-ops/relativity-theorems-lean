@@ -24,6 +24,11 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
    hypothesis of both vacuum theorems, with `κ = 1/(4m)`. In the coordinate version its horizon area is computed as
    `A = 16πm²`, and its Komar mass comes out as `m`.
 
+4. **Kerr–Newman solves the source-free Einstein–Maxwell equations** (`EinsteinMaxwell.lean`, `isEinsteinMaxwellAt`), for the
+   metric and potential of part 1 and all real `M, a, Q`: `∇_μ F^{μν} = 0` and `R_{μν} = 2 (F_{μα} F_ν{}^α - ¼ g_{μν} F²)` with `F = dA`,
+   at every point with `Σ ≠ 0` and `sin θ ≠ 0`. The horizons are included. `EinsteinMaxwellCert.lean` holds generated tables and
+   polynomial identities, which Lean checks.
+
 ## Hypotheses of the vacuum theorem
 
 - Smooth Lorentzian metric, two smooth Killing fields `ξ` and `ψ`, and `Ric = 0` along the slice.
@@ -44,7 +49,8 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Not required, because the proof does not need them: asymptotic flatness, `ξ` timelike at infinity, closed orbits of `ψ`,
   "event horizon" as opposed to Killing horizon, and the slice being spacelike, embedded or unbounded (`r → ∞` is the limit in
   the parameter `|x|`). The theorem is more general without them, but they give `M_K` and `J_K` their physical meaning.
-- That the Kerr–Newman metric and potential solve the Einstein–Maxwell equations is not proved; they are taken as definitions.
+- The Einstein–Maxwell equations for Kerr–Newman are proved in one coordinate chart. Nothing is claimed on the axis `sin θ = 0`, where the
+  chart degenerates, or at the ring singularity `Σ = 0`.
 
 ## Remarks on the page
 

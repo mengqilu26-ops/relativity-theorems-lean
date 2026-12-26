@@ -4,8 +4,8 @@ Lean 4 formalizations of thirteen theorems about black holes, gravitational coll
 statements come from the roadmap pages in
 [facebookresearch/atlas-lean pull request 41569](https://github.com/facebookresearch/atlas-lean/pull/41569).
 
-**Not every theorem is proved in full.** Six are proved (for Kerr mode stability, only the case of growing modes,
-`Im ω > 0`), three rest on stated hypotheses, and four are proved only in part. No
+**Not every theorem is proved in full.** Six are proved (for Kerr mode stability, growing modes
+`Im ω > 0` for every spin, and real frequencies `ω ≠ 0` only for scalar waves, `s = 0`), three rest on stated hypotheses, and four are proved only in part. No
 file uses `sorry` or adds an axiom: whatever is unproved is either an explicit hypothesis of the Lean theorem or is missing,
 and the README in each folder says which.
 
@@ -17,8 +17,8 @@ and the README in each folder says which.
 | [`birkhoff`](birkhoff/) | Birkhoff's theorem: a spherically symmetric vacuum spacetime is locally Schwarzschild near every point where the area radius `r` has `r > 0` and `dr ≠ 0`; these points are dense in `{r > 0}` | `Birkhoff.birkhoff` |
 | [`einstein-vlasov-spherical`](einstein-vlasov-spherical/) | Rein–Rendall: local existence, uniqueness, continuation and small-data global existence for the spherically symmetric Einstein–Vlasov system. Starts from the reduced equations | `EV.local_existence`, `EV.small_data_global` |
 | [`larson-penston`](larson-penston/) | Guo–Hadžić–Jang: existence of the Larson–Penston self-similar collapse of an isothermal gas | `LarsonPenston.larson_penston_collapse` |
-| [`kerr-mode-stability`](kerr-mode-stability/) | Whiting's mode stability of subextremal Kerr: no mode solution of the Teukolsky equation with `Im ω > 0`. Real frequencies are not covered | `KerrModeStability.whiting_mode_stability` |
-| [`smarr-formula`](smarr-formula/) | Smarr's mass formula: `M = 2 Ω_H J + κA/4π + Φ_H Q` for Kerr–Newman black holes, and `M = 2 Ω_H J + κA/4π` for vacuum black holes with a second Killing field and one spherical horizon of constant surface gravity. That Kerr–Newman solves the Einstein–Maxwell equations is not proved | `Smarr.KerrNewman.smarr_formula_geometric`, `Smarr.OrientedSpacetime.smarr_formula` |
+| [`kerr-mode-stability`](kerr-mode-stability/) | Whiting's mode stability of subextremal Kerr: no mode solution of the Teukolsky equation with `Im ω > 0`; for scalar waves (`s = 0`) also none with real `ω ≠ 0` (Shlapentokh-Rothman). Real frequencies for `s ≠ 0` are not covered | `KerrModeStability.whiting_mode_stability`, `KerrModeStability.scalar_mode_stability` |
+| [`smarr-formula`](smarr-formula/) | Smarr's mass formula: `M = 2 Ω_H J + κA/4π + Φ_H Q` for Kerr–Newman black holes, and `M = 2 Ω_H J + κA/4π` for vacuum black holes with a second Killing field and one spherical horizon of constant surface gravity. Kerr–Newman is proved to solve the Einstein–Maxwell equations off the ring and the axis | `Smarr.KerrNewman.smarr_formula_geometric`, `Smarr.OrientedSpacetime.smarr_formula`, `Smarr.KerrNewman.isEinsteinMaxwellAt` |
 
 ## Proved from stated hypotheses
 

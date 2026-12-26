@@ -12,3 +12,6 @@ import Smarr
 #print axioms Smarr.OfCoord.isVacuumBlackHole
 #print axioms Smarr.Schwarzschild.isVacuumBlackHole_manifold
 #print axioms Smarr.KerrNewman.tendsto_charge
+#print axioms Smarr.KerrNewman.isEinsteinMaxwellAt
+#print axioms Smarr.KerrNewman.einstein_eq_stress
+#print axioms Smarr.KerrNewman.maxwell_closed

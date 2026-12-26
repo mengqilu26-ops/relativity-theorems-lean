@@ -10,3 +10,4 @@ import TrappedSurfaceFormation
 #print axioms ShortPulse.shear_transport
 #print axioms ShortPulse.isClosedTrappedSurface_sphereAt_iff
 #print axioms ShortPulse.minkowskiDatum_shortPulseBounds
+#print axioms ShortPulse.exists_flat_development
