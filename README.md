@@ -44,6 +44,9 @@ signal has exactly the speed of light, sufficiently strong shocks have no C¹ pr
 from numerics. At the end point `e = 1` every shock has a smooth profile, unique up to translation (`BDNK.Shock.exists_smooth_profile`,
 `BDNK.Shock.profile_unique`). We are not aware of an earlier proof of either; see [`SHOCKS.md`](bdnk-hydrodynamics/SHOCKS.md) for what was and was not checked.
 
+[`bdnk-hydrodynamics/BDNK/Uniform`](bdnk-hydrodynamics/BDNK/Uniform/) proves that some smooth uniform fluids of the same kind break down in finite time
+(`BDNK.Uniform.exists_breakdown`). Their energy `T⁰⁰` is negative, so they are not physically realistic.
+
 ## How far to trust this
 
 The definitions, statements and proofs were written by Claude, an AI model. Lean checks that each proof is correct for the

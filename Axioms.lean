@@ -13,6 +13,7 @@ import EinsteinVlasov.Main
 import BDNK.Main
 import BDNK.Shock.Consequences
 import BDNK.Shock.E1.Consequences
+import BDNK.Uniform.Exist
 
 /-!
 Prints the axioms used by the main theorems of every folder. After `lake build`, run
@@ -61,3 +62,6 @@ Prints the axioms used by the main theorems of every folder. After `lake build`,
 #print axioms BDNK.Shock.exists_smooth_profile
 #print axioms BDNK.Shock.profile_unique
 #print axioms BDNK.Shock.exists_stationary_solution
+#print axioms BDNK.Uniform.exists_breakdown
+#print axioms BDNK.Uniform.lifetime_le
+#print axioms BDNK.Uniform.lower_bound_of_nonneg

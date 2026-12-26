@@ -63,6 +63,19 @@ C¹ profiles of the same shock are translates of each other.
 The proofs on paper, with the earlier work and how it relates to it, is in [`SHOCKS.md`](SHOCKS.md). The breakdown was seen numerically in V. Pellhammer's
 thesis (Konstanz 2024). We are not aware of an earlier proof, but some related work could not be checked. No expert has reviewed this.
 
+## A uniform fluid that breaks down in finite time (`BDNK/Uniform/`)
+
+This part is not on the source page either. It concerns the same conformal fluid (`Shock.sharpFluid`, any `e > 0`), at rest in Minkowski space with an energy density
+`ε(t)` that depends on time only. The equations `∇_m T^{mn} = 0` then say that `E = T⁰⁰ = ε + (4η₀/e) (ε^{3/4})'` is constant.
+
+- `exists_breakdown`: for all `ε₀ > 0` and `E < 0` there is a smooth solution with `ε(0) = ε₀` whose energy density tends to `0` at a finite time, while
+  `ε''` tends to `+∞`.
+- `lifetime_le`: every such solution with `ε > 0` of class C² lasts at most until `4 η₀ ε₀^{3/4} / (e |E|)`.
+- `lower_bound_of_nonneg`: if `E ≥ 0`, then `ε(t) ≥ (ε₀^{-1/4} + e t/(12 η₀))^{-4}`, so this breakdown does not happen.
+
+The data that break down have negative energy `T⁰⁰`, although `ε > 0`. This means that the viscous correction is larger than `ε` itself, which is not physically realistic.
+The solutions fill all of space, so their total energy is infinite. The result says nothing about data with `T⁰⁰ > 0`, and `lifetime_le` is about uniform solutions only.
+
 ## Two remarks on the sources
 
 1. The page says characteristic *hypersurfaces* are non-timelike. That is reversed: it is the
@@ -79,7 +92,8 @@ thesis (Konstanz 2024). We are not aware of an earlier proof, but some related w
 
 `Defs` definitions · `Rest` symbol in the rest frame · `Jet` principal symbols from the operators ·
 `Frame` orthonormal frames · `Causality` (a) · `Strong`, `WellPosed` (b) · `Linearize`, `Stability` (c) ·
-`Main` final statements · `Shock/` strong shocks, `Shock/E1/` the case `e = 1` · `Axioms` audit.
+`Main` final statements · `Shock/` strong shocks, `Shock/E1/` the case `e = 1` ·
+`Uniform/` breakdown of uniform fluids · `Axioms` audit.
 
 ## Building
 
